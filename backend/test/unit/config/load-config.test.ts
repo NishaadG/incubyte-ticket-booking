@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { ConfigError, loadConfig } from '../../../src/config/load-config.js';
+
+const VALID_SECRET = 'a'.repeat(32);
+
+function envWith(overrides: Record<string, string | undefined> = {}) {
+  return { JWT_SECRET: VALID_SECRET, ...overrides };
+}
+
+describe('loadConfig', () => {
+  describe('JWT_SECRET', () => {
+    it('rejects a missing secret with an error that names JWT_SECRET', () => {
+      expect(() => loadConfig(envWith({ JWT_SECRET: undefined }))).toThrow(ConfigError);
+      expect(() => loadConfig(envWith({ JWT_SECRET: undefined }))).toThrow(/JWT_SECRET/);
+    });
+
+    it('rejects an empty secret', () => {
+      expect(() => loadConfig(envWith({ JWT_SECRET: '' }))).toThrow(/JWT_SECRET/);
+    });
+
+    it('rejects a 31-character secret', () => {
+      expect(() => loadConfig(envWith({ JWT_SECRET: 'a'.repeat(31) }))).toThrow(/JWT_SECRET.*32/);
+    });
+
+    it('accepts a 32-character secret', () => {
+      expect(loadConfig(envWith({ JWT_SECRET: 'b'.repeat(32) })).jwtSecret).toBe('b'.repeat(32));
+    });
+  });
+
+  describe('JWT_EXPIRES_IN', () => {
+    it('defaults to 24 hours when not set', () => {
+      expect(loadConfig(envWith()).jwtExpiresInSeconds).toBe(24 * 60 * 60);
+    });
+
+    it.each([
+      ['45s', 45],
+      ['30m', 30 * 60],
+      ['12h', 12 * 60 * 60],
+      ['7d', 7 * 24 * 60 * 60],
+    ])('accepts the duration %s', (value, seconds) => {
+      expect(loadConfig(envWith({ JWT_EXPIRES_IN: value })).jwtExpiresInSeconds).toBe(seconds);
+    });
+
+    it('treats an empty value as not set, so the default applies', () => {
+      expect(loadConfig(envWith({ JWT_EXPIRES_IN: '' })).jwtExpiresInSeconds).toBe(24 * 60 * 60);
+    });
+
+    it.each(['soon', '24', '0h', '-5m', '1.5h', '10w'])('rejects the invalid duration %j', (value) => {
+      expect(() => loadConfig(envWith({ JWT_EXPIRES_IN: value }))).toThrow(/JWT_EXPIRES_IN/);
+    });
+  });
+
+  describe('PORT', () => {
+    it('defaults to 3000 when not set', () => {
+      expect(loadConfig(envWith()).port).toBe(3000);
+    });
+
+    it('accepts a valid port', () => {
+      expect(loadConfig(envWith({ PORT: '8080' })).port).toBe(8080);
+    });
+
+    it.each(['abc', '0', '65536', '80.5'])('rejects the invalid port %j', (value) => {
+      expect(() => loadConfig(envWith({ PORT: value }))).toThrow(/PORT/);
+    });
+  });
+
+  it('reports every invalid setting at once, not just the first', () => {
+    const attempt = () => loadConfig({ JWT_SECRET: 'short', JWT_EXPIRES_IN: 'soon', PORT: 'abc' });
+    expect(attempt).toThrow(/JWT_SECRET/);
+    expect(attempt).toThrow(/JWT_EXPIRES_IN/);
+    expect(attempt).toThrow(/PORT/);
+  });
+});
