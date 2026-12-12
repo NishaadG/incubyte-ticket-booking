@@ -79,6 +79,18 @@ describe('error handling', () => {
     expect(res.body).toMatchObject({ status: 413, code: 'PAYLOAD_TOO_LARGE' });
   });
 
+  it('reports other client errors from the body parser with their own 4xx status, not as a 500', async () => {
+    const res = await request(app)
+      .post('/api/echo')
+      .set('Content-Type', 'application/json; charset=no-such-charset')
+      .send('{"tickets": 2}');
+
+    expect(res.status).toBe(415);
+    expect(res.headers['content-type']).toMatch(PROBLEM_JSON);
+    expect(res.body).toMatchObject({ status: 415, code: 'UNSUPPORTED_MEDIA_TYPE' });
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
   it('still accepts a valid JSON body', async () => {
     const res = await request(app).post('/api/echo').send({ tickets: 2 });
 
