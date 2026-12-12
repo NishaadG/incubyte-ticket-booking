@@ -24,38 +24,22 @@ export class ConfigError extends Error {
 const MIN_JWT_SECRET_LENGTH = 32;
 const DEFAULT_JWT_EXPIRES_IN = '24h';
 const DEFAULT_PORT = 3000;
-
 const SECONDS_PER_UNIT = { s: 1, m: 60, h: 60 * 60, d: 24 * 60 * 60 } as const;
 
+/** A setting is either read successfully or produces a problem message. */
+type Setting<T> = { ok: true; value: T } | { ok: false; problem: string };
+
 export function loadConfig(env: Env): Config {
-  const problems: string[] = [];
+  const port = readPort(valueOf(env, 'PORT'));
+  const jwtSecret = readJwtSecret(valueOf(env, 'JWT_SECRET'));
+  const jwtExpiresInSeconds = readJwtExpiresIn(valueOf(env, 'JWT_EXPIRES_IN'));
 
-  const jwtSecret = valueOf(env, 'JWT_SECRET');
-  if (jwtSecret === undefined) {
-    problems.push('JWT_SECRET is required.');
-  } else if (jwtSecret.length < MIN_JWT_SECRET_LENGTH) {
-    problems.push(`JWT_SECRET must be at least ${MIN_JWT_SECRET_LENGTH} characters long.`);
-  }
-
-  const expiresIn = valueOf(env, 'JWT_EXPIRES_IN') ?? DEFAULT_JWT_EXPIRES_IN;
-  const jwtExpiresInSeconds = parseDurationToSeconds(expiresIn);
-  if (jwtExpiresInSeconds === undefined) {
-    problems.push(
-      `JWT_EXPIRES_IN must be a positive whole number followed by s, m, h or d (for example 24h); got "${expiresIn}".`,
-    );
-  }
-
-  const rawPort = valueOf(env, 'PORT');
-  const port = rawPort === undefined ? DEFAULT_PORT : parsePort(rawPort);
-  if (port === undefined) {
-    problems.push(`PORT must be a whole number from 1 to 65535; got "${rawPort}".`);
-  }
-
-  if (problems.length > 0 || jwtSecret === undefined || jwtExpiresInSeconds === undefined || port === undefined) {
+  if (!port.ok || !jwtSecret.ok || !jwtExpiresInSeconds.ok) {
+    const problems = [port, jwtSecret, jwtExpiresInSeconds].flatMap((s) => (s.ok ? [] : [s.problem]));
     throw new ConfigError(problems);
   }
 
-  return { port, jwtSecret, jwtExpiresInSeconds };
+  return { port: port.value, jwtSecret: jwtSecret.value, jwtExpiresInSeconds: jwtExpiresInSeconds.value };
 }
 
 /** An empty value counts as not set, matching how `.env` files are usually written. */
@@ -64,16 +48,32 @@ function valueOf(env: Env, name: string): string | undefined {
   return value === undefined || value === '' ? undefined : value;
 }
 
-function parseDurationToSeconds(value: string): number | undefined {
-  const match = /^(\d+)([smhd])$/.exec(value);
-  if (!match) return undefined;
-  const amount = Number(match[1]);
-  if (amount <= 0) return undefined;
-  return amount * SECONDS_PER_UNIT[match[2] as keyof typeof SECONDS_PER_UNIT];
+function readJwtSecret(value: string | undefined): Setting<string> {
+  if (value === undefined) return { ok: false, problem: 'JWT_SECRET is required.' };
+  if (value.length < MIN_JWT_SECRET_LENGTH) {
+    return { ok: false, problem: `JWT_SECRET must be at least ${MIN_JWT_SECRET_LENGTH} characters long.` };
+  }
+  return { ok: true, value };
 }
 
-function parsePort(value: string): number | undefined {
-  if (!/^\d+$/.test(value)) return undefined;
+function readJwtExpiresIn(value: string | undefined): Setting<number> {
+  const duration = value ?? DEFAULT_JWT_EXPIRES_IN;
+  const match = /^(\d+)([smhd])$/.exec(duration);
+  const amount = Number(match?.[1]);
+  if (!match || amount <= 0) {
+    return {
+      ok: false,
+      problem: `JWT_EXPIRES_IN must be a positive whole number followed by s, m, h or d (for example 24h); got "${duration}".`,
+    };
+  }
+  return { ok: true, value: amount * SECONDS_PER_UNIT[match[2] as keyof typeof SECONDS_PER_UNIT] };
+}
+
+function readPort(value: string | undefined): Setting<number> {
+  if (value === undefined) return { ok: true, value: DEFAULT_PORT };
   const port = Number(value);
-  return port >= 1 && port <= 65535 ? port : undefined;
+  if (!/^\d+$/.test(value) || port < 1 || port > 65535) {
+    return { ok: false, problem: `PORT must be a whole number from 1 to 65535; got "${value}".` };
+  }
+  return { ok: true, value: port };
 }
