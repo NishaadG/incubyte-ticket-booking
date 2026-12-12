@@ -1,0 +1,69 @@
+import type { ErrorRequestHandler, RequestHandler } from 'express';
+import type { Logger } from '../../logging/logger.js';
+import { AppError } from './app-error.js';
+import { PROBLEM_CONTENT_TYPE, type ProblemDetails } from './problem.js';
+
+/** Catch-all registered after every route, so unknown routes get problem+json instead of Express's HTML page. */
+export const routeNotFound: RequestHandler = (req, _res, next) => {
+  next(
+    new AppError({
+      status: 404,
+      code: 'ROUTE_NOT_FOUND',
+      title: 'Route not found',
+      detail: `No route matches ${req.method} ${req.path}.`,
+    }),
+  );
+};
+
+/**
+ * The single place every error turns into a response (ASSUMPTIONS #19).
+ * Expected errors become their problem. Anything unexpected is logged in full on the
+ * server and answered with a generic 500 that reveals nothing.
+ */
+export function createErrorHandler(logger: Logger): ErrorRequestHandler {
+  return (error: unknown, req, res, _next) => {
+    const appError = toAppError(error);
+    if (appError) {
+      sendProblem(res, appError.toProblem());
+      return;
+    }
+
+    logger.error('Unhandled error', { error, method: req.method, path: req.originalUrl });
+    sendProblem(res, new AppError({ status: 500, code: 'INTERNAL_ERROR', title: 'Internal server error' }).toProblem());
+  };
+}
+
+/** Maps errors raised by Express's JSON body parser to the agreed problems; others aren't expected errors. */
+function toAppError(error: unknown): AppError | undefined {
+  if (error instanceof AppError) return error;
+
+  switch (bodyParserErrorType(error)) {
+    case 'entity.parse.failed':
+      return new AppError({
+        status: 400,
+        code: 'MALFORMED_JSON',
+        title: 'Malformed JSON',
+        detail: 'The request body is not valid JSON.',
+      });
+    case 'entity.too.large':
+      return new AppError({
+        status: 413,
+        code: 'PAYLOAD_TOO_LARGE',
+        title: 'Payload too large',
+        detail: 'The request body is larger than the allowed limit.',
+      });
+    default:
+      return undefined;
+  }
+}
+
+function bodyParserErrorType(error: unknown): string | undefined {
+  if (typeof error === 'object' && error !== null && 'type' in error && typeof error.type === 'string') {
+    return error.type;
+  }
+  return undefined;
+}
+
+function sendProblem(res: Parameters<ErrorRequestHandler>[2], problem: ProblemDetails): void {
+  res.status(problem.status).type(PROBLEM_CONTENT_TYPE).json(problem);
+}
