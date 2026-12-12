@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import type { Logger } from '../../logging/logger.js';
 import { AppError } from './app-error.js';
@@ -53,7 +54,7 @@ function toAppError(error: unknown): AppError | undefined {
         detail: 'The request body is larger than the allowed limit.',
       });
     default:
-      return undefined;
+      return clientHttpError(error);
   }
 }
 
@@ -62,6 +63,21 @@ function bodyParserErrorType(error: unknown): string | undefined {
     return error.type;
   }
   return undefined;
+}
+
+/**
+ * Any other 4xx error Express or its body parser raises (e.g. 415 for an unsupported
+ * charset) is the client's mistake: keep its status rather than reporting a 500.
+ */
+function clientHttpError(error: unknown): AppError | undefined {
+  if (typeof error !== 'object' || error === null || !('status' in error) || typeof error.status !== 'number') {
+    return undefined;
+  }
+  const { status } = error;
+  if (status < 400 || status > 499) return undefined;
+
+  const title = STATUS_CODES[status] ?? 'Bad request';
+  return new AppError({ status, code: title.toUpperCase().replaceAll(/[^A-Z0-9]+/g, '_'), title });
 }
 
 function sendProblem(res: Parameters<ErrorRequestHandler>[2], problem: ProblemDetails): void {
