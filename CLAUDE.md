@@ -12,7 +12,7 @@ Event Ticket Booking System, the Incubyte TDD kata. **`docs/ASSUMPTIONS.md` is w
 - The request path is routes → controllers → services → repositories.
   - Services hold the business rules and know nothing about HTTP.
   - Repositories are the only code that talks to the database.
-- Dependencies come in through constructors and are wired up in one place, `src/main.ts`. There's no dependency injection framework.
+- Dependencies come in through constructors and are wired up in one place, `startServer` in `src/server.ts`. `src/main.ts` only calls it. There's no dependency injection framework.
 - Settings come from `loadConfig(env)` in `src/config/`. Nothing reads `process.env` anywhere else.
 - Errors are RFC 9457 problem+json, produced by one central handler (`src/http/errors/`).
 
