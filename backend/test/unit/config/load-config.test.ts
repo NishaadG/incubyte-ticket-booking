@@ -85,6 +85,23 @@ describe('loadConfig', () => {
     );
   });
 
+  describe('CORS_ORIGIN (A#29)', () => {
+    it('is optional: unset means same-origin only, with no CORS headers', () => {
+      expect(loadConfig(envWith()).corsOrigin).toBeUndefined();
+    });
+
+    it.each(['https://ticket-booking-web.onrender.com', 'http://localhost:5173'])('accepts the origin %s', (origin) => {
+      expect(loadConfig(envWith({ CORS_ORIGIN: origin })).corsOrigin).toBe(origin);
+    });
+
+    it.each(['https://site.example/', 'https://site.example/app', 'site.example', '*'])(
+      'rejects %j, which is not a bare http(s) origin',
+      (value) => {
+        expect(() => loadConfig(envWith({ CORS_ORIGIN: value }))).toThrow(/CORS_ORIGIN/);
+      },
+    );
+  });
+
   it('reports every invalid setting at once, not just the first', () => {
     const attempt = () => loadConfig({ JWT_SECRET: 'short', JWT_EXPIRES_IN: 'soon', PORT: 'abc' });
     expect(attempt).toThrow(/JWT_SECRET/);
