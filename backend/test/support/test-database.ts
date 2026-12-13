@@ -5,9 +5,13 @@ import { runMigrations } from '../../src/db/migrate.js';
 import type { Database } from '../../src/db/schema.js';
 import { assertIsTestDatabase } from './test-database-guard.js';
 
-/** The local Docker Compose test database unless CI points elsewhere. Local-only credentials. */
+/**
+ * The local Docker Compose test database unless CI points elsewhere. LOCAL ONLY: its password
+ * is LOCAL_DB_PASSWORD, defaulting to the throwaway container's default.
+ */
+const localDbPassword = process.env.LOCAL_DB_PASSWORD ?? 'postgres';
 export const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:55432/ticket_booking_test';
+  process.env.TEST_DATABASE_URL ?? `postgres://postgres:${localDbPassword}@localhost:55432/ticket_booking_test`;
 
 /**
  * Runs once before the API suite: wipes the test database and applies the real
