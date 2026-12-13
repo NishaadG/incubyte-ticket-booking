@@ -8,6 +8,7 @@
 
 export interface Config {
   port: number;
+  databaseUrl: string;
   jwtSecret: string;
   jwtExpiresInSeconds: number;
 }
@@ -31,15 +32,29 @@ type Setting<T> = { ok: true; value: T } | { ok: false; problem: string };
 
 export function loadConfig(env: Env): Config {
   const port = readPort(valueOf(env, 'PORT'));
+  const databaseUrl = readDatabaseUrl(valueOf(env, 'DATABASE_URL'));
   const jwtSecret = readJwtSecret(valueOf(env, 'JWT_SECRET'));
   const jwtExpiresInSeconds = readJwtExpiresIn(valueOf(env, 'JWT_EXPIRES_IN'));
 
-  if (!port.ok || !jwtSecret.ok || !jwtExpiresInSeconds.ok) {
-    const problems = [port, jwtSecret, jwtExpiresInSeconds].flatMap((s) => (s.ok ? [] : [s.problem]));
+  if (!port.ok || !databaseUrl.ok || !jwtSecret.ok || !jwtExpiresInSeconds.ok) {
+    const problems = [port, databaseUrl, jwtSecret, jwtExpiresInSeconds].flatMap((s) => (s.ok ? [] : [s.problem]));
     throw new ConfigError(problems);
   }
 
-  return { port: port.value, jwtSecret: jwtSecret.value, jwtExpiresInSeconds: jwtExpiresInSeconds.value };
+  return {
+    port: port.value,
+    databaseUrl: databaseUrl.value,
+    jwtSecret: jwtSecret.value,
+    jwtExpiresInSeconds: jwtExpiresInSeconds.value,
+  };
+}
+
+function readDatabaseUrl(value: string | undefined): Setting<string> {
+  if (value === undefined) return { ok: false, problem: 'DATABASE_URL is required.' };
+  if (!/^postgres(ql)?:\/\/\S+$/.test(value)) {
+    return { ok: false, problem: 'DATABASE_URL must be a PostgreSQL URL starting with postgres:// or postgresql://.' };
+  }
+  return { ok: true, value };
 }
 
 /** An empty value counts as not set, matching how `.env` files are usually written. */
