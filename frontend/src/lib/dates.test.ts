@@ -1,13 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dateRangeToQuery, formatEventDate, toIsoWithOffset } from './dates';
 
-const originalTz = process.env.TZ;
+/** Node reads TZ on each date operation, so changing it switches the "browser's" time zone. */
 const inTimeZone = (tz: string) => {
-  process.env.TZ = tz;
+  vi.stubEnv('TZ', tz);
 };
 
 afterEach(() => {
-  process.env.TZ = originalTz;
+  vi.unstubAllEnvs();
 });
 
 describe('dateRangeToQuery (A#10, S6-09)', () => {
