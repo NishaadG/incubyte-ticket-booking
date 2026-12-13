@@ -71,22 +71,22 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 **Goal:** an app that refuses to start with bad settings, returns problem+json for every error, and is checked by CI on every push. The database is not wired up yet.
 
 **Settings check (A#21)**
-- [ ] S1-01 With `JWT_SECRET` missing, startup fails before the server listens, with an error that names `JWT_SECRET`.
-- [ ] S1-02 A 31-character `JWT_SECRET` is rejected. A 32-character one is accepted.
-- [ ] S1-03 With `JWT_EXPIRES_IN` unset, the expiry is `24h`.
-- [ ] S1-04 An invalid `JWT_EXPIRES_IN` (for example `soon`) fails startup with an error that names it.
-- [ ] S1-05 The check runs before the server accepts any request: a bad setting means no server.
-- [ ] S1-06 The code contains no fallback secret. `.env.example` holds only a placeholder and a note on how to generate a real secret.
+- [x] S1-01 With `JWT_SECRET` missing, startup fails before the server listens, with an error that names `JWT_SECRET`.
+- [x] S1-02 A 31-character `JWT_SECRET` is rejected. A 32-character one is accepted.
+- [x] S1-03 With `JWT_EXPIRES_IN` unset, the expiry is `24h`.
+- [x] S1-04 An invalid `JWT_EXPIRES_IN` (for example `soon`) fails startup with an error that names it.
+- [x] S1-05 The check runs before the server accepts any request: a bad setting means no server.
+- [x] S1-06 The code contains no fallback secret. `.env.example` holds only a placeholder and a note on how to generate a real secret.
 
 **Central error handler (A#19)**
-- [ ] S1-07 A request body that isn't valid JSON returns 400 problem+json with `MALFORMED_JSON`, not HTML.
-- [ ] S1-08 An unknown route returns 404 problem+json with `ROUTE_NOT_FOUND`, not HTML.
-- [ ] S1-09 A body over the size limit returns 413 problem+json with `PAYLOAD_TOO_LARGE` (the limit is A#36).
-- [ ] S1-10 An unexpected thrown error returns 500 with only `title: "Internal server error"` and `code: INTERNAL_ERROR`. The response contains nothing from the real error: no message, stack trace or SQL.
-- [ ] S1-11 For that 500, the server logger receives the real error, its stack trace, and the request method and path.
+- [x] S1-07 A request body that isn't valid JSON returns 400 problem+json with `MALFORMED_JSON`, not HTML.
+- [x] S1-08 An unknown route returns 404 problem+json with `ROUTE_NOT_FOUND`, not HTML.
+- [x] S1-09 A body over the size limit returns 413 problem+json with `PAYLOAD_TOO_LARGE` (the limit is A#36).
+- [x] S1-10 An unexpected thrown error returns 500 with only `title: "Internal server error"` and `code: INTERNAL_ERROR`. The response contains nothing from the real error: no message, stack trace or SQL.
+- [x] S1-11 For that 500, the server logger receives the real error, its stack trace, and the request method and path.
 
 **CI**
-- [ ] S1-12 CI runs on every push. It runs the typecheck, all tests and coverage (`text`, `html`, `json-summary`, v8 provider; A#22), and fails if any step fails.
+- [x] S1-12 CI runs on every push. It runs the typecheck, all tests and coverage (`text`, `html`, `json-summary`, v8 provider; A#22), and fails if any step fails.
 
 **Tests:** unit tests for `loadConfig(env)`, written as a plain function (S1-01 to S1-04). An API test for each of S1-07 to S1-11; for S1-10 and S1-11, the logger is a fake that the test can inspect.
 **Out of scope:** the database, migrations, auth, any domain endpoint, coverage thresholds (A#36).
@@ -98,32 +98,32 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 **Goal:** people can register and log in, every protected route requires a valid JWT, the role is read from the database, and admin routes are guarded. The API tests run against real PostgreSQL with the real migrations.
 
 **2a. Register and log in (A#1, A#2, A#13)**
-- [ ] S2-01 Registering with a valid name, email and password creates a **normal user**.
-- [ ] S2-02 A `role` in the register body is rejected with 400 `VALIDATION_FAILED`, and never creates an admin (A#27).
-- [ ] S2-03 The name is trimmed. An empty name, or one longer than 100 characters, returns 400 with a `name` field error.
-- [ ] S2-04 An invalid email returns 400 with an `email` field error.
-- [ ] S2-05 A password of 7 or 129 characters returns 400 with a `password` field error. Passwords of 8 and 128 characters are accepted.
-- [ ] S2-06 The email is stored trimmed and in lowercase. Registering `Foo@x.com` when `foo@x.com` exists returns 409 `EMAIL_TAKEN`.
-- [ ] S2-07 Passwords are stored only as a salted hash: two users with the same password have different stored hashes, and no response ever contains a password or hash.
-- [ ] S2-08 Logging in with the correct email (letter case ignored) and password returns a token (the response shape is A#26).
-- [ ] S2-09 A wrong password and an unknown email return identical 401 `INVALID_CREDENTIALS` bodies.
-- [ ] S2-10 A login request with a missing email or password returns 400.
+- [x] S2-01 Registering with a valid name, email and password creates a **normal user**.
+- [x] S2-02 A `role` in the register body is rejected with 400 `VALIDATION_FAILED`, and never creates an admin (A#27).
+- [x] S2-03 The name is trimmed. An empty name, or one longer than 100 characters, returns 400 with a `name` field error.
+- [x] S2-04 An invalid email returns 400 with an `email` field error.
+- [x] S2-05 A password of 7 or 129 characters returns 400 with a `password` field error. Passwords of 8 and 128 characters are accepted.
+- [x] S2-06 The email is stored trimmed and in lowercase. Registering `Foo@x.com` when `foo@x.com` exists returns 409 `EMAIL_TAKEN`.
+- [x] S2-07 Passwords are stored only as a salted hash: two users with the same password have different stored hashes, and no response ever contains a password or hash.
+- [x] S2-08 Logging in with the correct email (letter case ignored) and password returns a token (the response shape is A#26).
+- [x] S2-09 A wrong password and an unknown email return identical 401 `INVALID_CREDENTIALS` bodies.
+- [x] S2-10 A login request with a missing email or password returns 400.
 
 **2b. Tokens and guards (A#14, A#21)**
-- [ ] S2-11 The token is HS256 and contains only `sub` (the user id), `iat` and `exp`. `exp` follows `JWT_EXPIRES_IN`.
-- [ ] S2-12 A protected endpoint called without a Bearer token returns 401 `UNAUTHENTICATED`. Only register and login are public.
-- [ ] S2-13 Expired, tampered, wrong-secret, `alg: none` and other-algorithm tokens each return 401.
-- [ ] S2-14 A valid token whose user no longer exists returns 401.
-- [ ] S2-15 The role is read from the database on every request. A user promoted in the database gains admin access with the token they already have, and loses it when demoted.
-- [ ] S2-16 A non-admin calling an admin-only endpoint gets 403 `FORBIDDEN`. An admin gets through.
+- [x] S2-11 The token is HS256 and contains only `sub` (the user id), `iat` and `exp`. `exp` follows `JWT_EXPIRES_IN`.
+- [x] S2-12 A protected endpoint called without a Bearer token returns 401 `UNAUTHENTICATED`. Only register and login are public.
+- [x] S2-13 Expired, tampered, wrong-secret, `alg: none` and other-algorithm tokens each return 401.
+- [x] S2-14 A valid token whose user no longer exists returns 401.
+- [x] S2-15 The role is read from the database on every request. A user promoted in the database gains admin access with the token they already have, and loses it when demoted.
+- [x] S2-16 A non-admin calling an admin-only endpoint gets 403 `FORBIDDEN`. An admin gets through.
 
 **2c. Test database (A#22)**
-- [ ] S2-17 The API test setup refuses to run unless the database name ends in `_test`.
-- [ ] S2-18 Before the API suite starts, the setup resets the test database and applies the project's real migrations. The schema is never created any other way.
-- [ ] S2-19 Every table except the migrations table is truncated (`RESTART IDENTITY CASCADE`) before each API test.
-- [ ] S2-20 The `api` Vitest project runs one file at a time. The `unit` project runs in parallel.
-- [ ] S2-21 The unique email rule is enforced by a database index, shown by a test that writes to the database without going through the service.
-- [ ] S2-22 PostgreSQL comes from Docker Compose locally. CI runs the API tests against the same image.
+- [x] S2-17 The API test setup refuses to run unless the database name ends in `_test`.
+- [x] S2-18 Before the API suite starts, the setup resets the test database and applies the project's real migrations. The schema is never created any other way.
+- [x] S2-19 Every table except the migrations table is truncated (`RESTART IDENTITY CASCADE`) before each API test.
+- [x] S2-20 The `api` Vitest project runs one file at a time. The `unit` project runs in parallel.
+- [x] S2-21 The unique email rule is enforced by a database index, shown by a test that writes to the database without going through the service.
+- [x] S2-22 PostgreSQL comes from Docker Compose locally. CI runs the API tests against the same image.
 
 **Tests:** unit tests for the auth service with an in-memory user repository (A#24). API tests for S2-01 to S2-16. S2-16 uses a test-only admin route until Slice 3 adds real ones.
 **Out of scope:** refresh tokens, server-side logout, promoting users through an endpoint (A#13), rate limiting, email verification.
