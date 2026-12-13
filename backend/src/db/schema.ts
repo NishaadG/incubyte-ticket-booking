@@ -7,6 +7,7 @@ import type { ColumnType, Generated, Selectable } from 'kysely';
 export interface Database {
   users: UsersTable;
   events: EventsTable;
+  bookings: BookingsTable;
 }
 
 export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
@@ -26,6 +27,19 @@ export interface EventsTable {
 }
 
 export type EventRow = Selectable<EventsTable>;
+
+export type BookingStatus = 'confirmed' | 'cancelled';
+
+export interface BookingsTable {
+  id: Generated<string>;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPricePaise: number;
+  status: ColumnType<BookingStatus, BookingStatus | undefined, BookingStatus>;
+  bookedAt: Generated<Date>;
+  cancelledAt: ColumnType<Date | null, Date | null | undefined, Date | null>;
+}
 
 export type Role = 'user' | 'admin';
 
