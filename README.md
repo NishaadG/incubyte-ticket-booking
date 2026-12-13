@@ -192,3 +192,20 @@ Coverage is reported, not enforced: a threshold tends to reward padding tests ra
 - **The first request after 15 idle minutes takes about a minute** on the free hosting, and the login page explains it (ASSUMPTIONS #37).
 
 ## My AI Usage
+
+My AI Usage
+
+I'll be upfront: Claude Code (Claude Opus) wrote 100% of the code in this repo. I didn't write a single line by hand. What I owned was every decision about how it should work.
+
+I started by giving Claude access to my email so it could read the assessment and FAQ itself and brief me. Then I had it list everything the brief leaves open, with options and tradeoffs for each one. I made every call: how admins are created, logging in to browse, soft delete, row locking for simultaneous bookings, 404 vs 403, the error format, and the hosting setup. All of it is written down in docs/ASSUMPTIONS.md. I used Incubyte's Bee plugin to write the spec, kept a CLAUDE.md with the project rules, and had Claude commit each red, green and refactor step separately, with the AI co-author line on every commit.
+
+I reviewed what it produced and pushed back where it was wrong or incomplete:
+- tests that would wipe each other's data when run in parallel
+- sample events that would expire during the interview window
+- a public admin login that anyone could use to wipe the demo, so I added a nightly reseed
+- started events whose start time could still be moved
+- Claude ticking my "Reviewed" box on the spec, which is my sign-off, not its
+
+I deployed it myself on Render and Neon and fixed the URLs and CORS when the site couldn't reach the API.
+
+AI made writing code cheap, so the real work was deciding what to build, questioning the spec, and reviewing what came back. The full, unedited chat history is in prompts/.
