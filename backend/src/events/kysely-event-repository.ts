@@ -44,17 +44,6 @@ export class KyselyEventRepository implements EventRepository {
     );
   }
 
-  async softDelete(id: string, at: Date): Promise<boolean> {
-    if (!isUuid(id)) return false;
-    const result = await this.db
-      .updateTable('events')
-      .set({ deletedAt: at })
-      .where('id', '=', id)
-      .where('deletedAt', 'is', null)
-      .executeTakeFirst();
-    return result.numUpdatedRows > 0n;
-  }
-
   list(q: EventQuery): Promise<Event[]> {
     let query = this.db.selectFrom('events').select(EVENT_COLUMNS).where('deletedAt', 'is', null);
 

@@ -65,10 +65,11 @@ export function buildApp({
   );
   apiRouter.use('/auth', createAuthRouter(new AuthController(auth)));
 
-  const events = new EventService(new KyselyEventRepository(db), now);
+  const bookingRepository = new KyselyBookingRepository(db);
+  const events = new EventService(new KyselyEventRepository(db), bookingRepository, now);
   apiRouter.use('/events', createEventRouter(new EventController(events), guards));
 
-  const bookings = new BookingService(new KyselyBookingRepository(db), now);
+  const bookings = new BookingService(bookingRepository, now);
   apiRouter.use(createBookingRouter(new BookingController(bookings), guards));
 
   additionalRoutes?.(apiRouter, guards);

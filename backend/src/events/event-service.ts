@@ -1,3 +1,5 @@
+import type { BookingRepository } from '../bookings/booking-repository.js';
+import { eventStarted } from '../bookings/booking-service.js';
 import { ConflictError, NotFoundError, ValidationError } from '../domain/errors.js';
 import {
   EventCodeTakenError,
@@ -30,6 +32,16 @@ const alreadyStarted = () =>
     errors: [{ field: 'startsAt', message: "Can't be changed once the event has started." }],
   });
 
+const MAX_TOTAL_SEATS = 150_000;
+
+const seatCapExceeded = (current: number) =>
+  new ConflictError({
+    code: 'SEAT_CAP_EXCEEDED',
+    title: 'Seat limit exceeded',
+    detail: `An event can have at most ${MAX_TOTAL_SEATS} seats available; it has ${current}.`,
+    errors: [{ field: 'seats', message: `At most ${MAX_TOTAL_SEATS - current}.` }],
+  });
+
 const codeTaken = (code: string | undefined) =>
   new ConflictError({
     code: 'EVENT_CODE_TAKEN',
@@ -42,6 +54,8 @@ const codeTaken = (code: string | undefined) =>
 export class EventService {
   constructor(
     private readonly events: EventRepository,
+    /** Per-event locked scope for anything that changes seats or bookings (A#18). */
+    private readonly scopes: BookingRepository,
     private readonly now: Clock,
   ) {}
 
@@ -68,8 +82,35 @@ export class EventService {
     return updated;
   }
 
-  async delete(id: string): Promise<void> {
-    if (!(await this.events.softDelete(id, this.now()))) throw notFound();
+  /**
+   * Soft delete (A#16), all in one locked transaction so a booking can't slip in between:
+   * an upcoming event's confirmed bookings are cancelled and their seats returned; a started
+   * event's bookings are left exactly as they were.
+   */
+  delete(id: string): Promise<void> {
+    return this.scopes.withEvent(id, async (scope) => {
+      const { event } = scope;
+      if (!event || event.deletedAt !== null) throw notFound();
+      const now = this.now();
+      if (event.startsAt > now) {
+        await scope.addSeats(await scope.cancelConfirmedBookings(now));
+      }
+      await scope.markDeleted(now);
+    });
+  }
+
+  /** Adds 1–10,000 seats (checked at the HTTP edge), never past 150,000 in total (A#7). */
+  addSeats(id: string, seats: number): Promise<Event> {
+    return this.scopes.withEvent(id, async (scope) => {
+      const { event } = scope;
+      if (!event || event.deletedAt !== null) throw notFound();
+      if (event.startsAt <= this.now()) throw eventStarted("Seats can't be added once the event has started.");
+      if (event.seatsAvailable + seats > MAX_TOTAL_SEATS) throw seatCapExceeded(event.seatsAvailable);
+
+      await scope.addSeats(seats);
+      const { deletedAt: _deletedAt, ...rest } = event;
+      return { ...rest, seatsAvailable: event.seatsAvailable + seats };
+    });
   }
 
   async get(id: string): Promise<Event> {

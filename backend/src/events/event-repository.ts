@@ -48,8 +48,6 @@ export interface EventRepository {
   findActive(id: string): Promise<Event | undefined>;
   /** Applies the patch to a non-deleted event; undefined if there is none. */
   update(id: string, patch: EventPatch): Promise<Event | undefined>;
-  /** Marks a non-deleted event deleted at `at`; false if there was none. */
-  softDelete(id: string, at: Date): Promise<boolean>;
   /** Non-deleted events matching the query, earliest first, then by name. */
   list(query: EventQuery): Promise<Event[]>;
 }
