@@ -152,7 +152,7 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 - [x] S3-12 Changing the code to one used by another event, including a deleted one, returns 409. Keeping the event's own code is not a clash.
 - [x] S3-13 Moving the start time into the past returns 400. Nothing changes.
 - [x] S3-14 An event that has started can still have its other fields edited.
-- [ ] S3-14a An event that has started can't have its start time changed: a different `startsAt` returns 409 `EVENT_STARTED` and changes nothing. Resending its current start time is still accepted (A#31).
+- [x] S3-14a An event that has started can't have its start time changed: a different `startsAt` returns 409 `EVENT_STARTED` and changes nothing. Resending its current start time is still accepted (A#31).
 - [x] S3-15 Updating an unknown or deleted event returns 404. A non-admin gets 403.
 
 **3c. Soft delete (A#16, without the booking parts)**
