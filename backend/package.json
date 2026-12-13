@@ -20,7 +20,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "migrate": "tsx --env-file-if-exists=.env src/db/migrate-cli.ts",
-    "migrate:prod": "node --env-file-if-exists=.env dist/db/migrate-cli.js"
+    "migrate:prod": "node --env-file-if-exists=.env dist/db/migrate-cli.js",
+    "seed": "tsx --env-file-if-exists=.env src/seed/seed-cli.ts",
+    "seed:prod": "node --env-file-if-exists=.env dist/seed/seed-cli.js"
   },
   "dependencies": {
     "argon2": "^0.45.3",

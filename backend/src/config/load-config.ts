@@ -28,7 +28,7 @@ const DEFAULT_PORT = 3000;
 const SECONDS_PER_UNIT = { s: 1, m: 60, h: 60 * 60, d: 24 * 60 * 60 } as const;
 
 /** A setting is either read successfully or produces a problem message. */
-type Setting<T> = { ok: true; value: T } | { ok: false; problem: string };
+export type Setting<T> = { ok: true; value: T } | { ok: false; problem: string };
 
 export function loadConfig(env: Env): Config {
   const port = readPort(valueOf(env, 'PORT'));
@@ -49,7 +49,7 @@ export function loadConfig(env: Env): Config {
   };
 }
 
-function readDatabaseUrl(value: string | undefined): Setting<string> {
+export function readDatabaseUrl(value: string | undefined): Setting<string> {
   if (value === undefined) return { ok: false, problem: 'DATABASE_URL is required.' };
   if (!/^postgres(ql)?:\/\/\S+$/.test(value)) {
     return { ok: false, problem: 'DATABASE_URL must be a PostgreSQL URL starting with postgres:// or postgresql://.' };
@@ -58,7 +58,7 @@ function readDatabaseUrl(value: string | undefined): Setting<string> {
 }
 
 /** An empty value counts as not set, matching how `.env` files are usually written. */
-function valueOf(env: Env, name: string): string | undefined {
+export function valueOf(env: Env, name: string): string | undefined {
   const value = env[name];
   return value === undefined || value === '' ? undefined : value;
 }

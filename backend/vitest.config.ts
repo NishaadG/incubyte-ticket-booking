@@ -7,7 +7,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts'],
       // Thin command-line entry points that only pass process.env to tested functions.
-      exclude: ['src/main.ts', 'src/db/migrate-cli.ts'],
+      exclude: ['src/main.ts', 'src/db/migrate-cli.ts', 'src/seed/seed-cli.ts'],
       reporter: ['text', 'html', 'json-summary'],
     },
     projects: [
