@@ -1,6 +1,6 @@
 # Spec: Event Ticket Booking System
 
-- [ ] Reviewed
+- [x] Reviewed
 
 **Status:** drafted without an interview, on 2026-12-13, from the kata brief and `docs/ASSUMPTIONS.md` (A#1 to A#24, agreed). It adds no rules of its own. Points first left open were decided at the morning review and are referenced as A#25–A#36.
 
@@ -152,6 +152,7 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 - [x] S3-12 Changing the code to one used by another event, including a deleted one, returns 409. Keeping the event's own code is not a clash.
 - [x] S3-13 Moving the start time into the past returns 400. Nothing changes.
 - [x] S3-14 An event that has started can still have its other fields edited.
+- [ ] S3-14a An event that has started can't have its start time changed: a different `startsAt` returns 409 `EVENT_STARTED` and changes nothing. Resending its current start time is still accepted (A#31).
 - [x] S3-15 Updating an unknown or deleted event returns 404. A non-admin gets 403.
 
 **3c. Soft delete (A#16, without the booking parts)**
@@ -239,9 +240,9 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 - [ ] S5-01 The seed creates an admin from `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD`. If that account already exists, the seed updates it.
 - [ ] S5-02 The seed creates a normal demo user from the `DEMO_USER_*` variables. If that account already exists, the seed updates it.
 - [ ] S5-03 A missing credential variable stops the seed with a message naming it. No credentials are in the code, and `.env.example` lists the names with placeholder values.
-- [ ] S5-04 The sample events cover all four categories. Their dates are relative to when the seed runs (for example 7, 14 and 30 days later), so they are always upcoming.
+- [ ] S5-04 The sample events cover all four categories. Their dates are relative to when the seed runs and spread over roughly 1 to 4 months, so the demo stays populated through 2–3 weeks of interviews (A#13).
 - [ ] S5-05 One sample event is sold out: it is created with a few seats, which are then all booked as the demo user. It shows 0 seats, and the demo user has a confirmed booking for it.
-- [ ] S5-06 Running the seed again duplicates nothing. Sample events whose codes already exist are skipped, and existing events are not changed.
+- [ ] S5-06 Running the seed again duplicates nothing. Sample events whose codes already exist aren't created again or edited; the only changes the seed makes to them are restoring deleted samples and selling out the sold-out sample again (S5-07, A#34).
 - [ ] S5-07 Running the seed again after a sample event was deleted restores it (clears `deleted_at`, same code). Bookings the deletion cancelled stay cancelled. The sold-out sample is sold out again afterwards (A#34).
 
 **Tests:** API-project tests run the seed twice against the test database and check the counts and the effect of S5-01 to S5-06.
@@ -301,6 +302,7 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 - [ ] S7-04 The README includes screenshots of the main screens.
 - [ ] S7-05 The README has a "My AI Usage" section.
 - [ ] S7-06 The README gives the live URL and the admin and demo credentials (A#13).
+- [ ] S7-06b A scheduled GitHub Action runs the seed against production every night, restoring deleted samples and re-selling the sold-out one, using credentials stored as GitHub Actions secrets. The README mentions it next to the published admin credentials (A#13).
 - [ ] S7-06a The README explains, next to the live link, that the first request after an idle period takes about a minute while the free API wakes up (A#37).
 - [ ] S7-07 The README includes a test report with the final results and the coverage summary.
 - [ ] S7-08 The README includes the "for a real product" notes: public browsing (A#14), capacity reduction (A#17) and refresh tokens (A#21).

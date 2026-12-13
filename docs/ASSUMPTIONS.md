@@ -150,13 +150,14 @@ The second event falls on the 20th in UTC but on the 21st in IST, where the user
   - **a few sample events**, covering all four categories. One is sold out, so the disabled "Book" button can be seen. Events can't be created with 0 seats (#17), so the seed creates it with a few seats and books all of them as the demo user, the same way a real event sells out. This also gives the demo user a booking in My Bookings.
 - **Credentials always come from environment variables and are never in the code.** An `.env.example` file lists the variable names with placeholder values for local setup. In production, the real values are set in the hosting platform's environment settings.
 - **The seed is safe to run again.** It updates the admin and demo user if they already exist, and adds sample events only when their event codes aren't already present. Nothing gets duplicated.
-- **Sample event dates are set relative to when the seed runs**, for example 7, 14 and 30 days later, so they're always upcoming and follow the no-past-events rule (#6).
+- **Sample event dates are set relative to when the seed runs, spread over roughly 1 to 4 months**, so they're always upcoming, follow the no-past-events rule (#6), and don't age out during 2–3 weeks of interviews.
+- **A scheduled GitHub Action runs the seed against production every night**, using the production database URL and seed credentials stored as GitHub Actions secrets. The README mentions it.
 - **The README lists the admin and demo user credentials for the live site**, so reviewers can log in as either role straight away.
 - **No endpoint for promoting other users** (option D). The brief doesn't ask for one.
 
 **Why:** a role chosen at registration lets anyone make themselves an admin, and an email allowlist gives admin to whoever registers a listed email first. A seed command is secure from the start, needs no endpoints beyond the brief's, and makes both roles testable on day one.
 
-**Known tradeoff:** the live site's admin credentials are public in the README, so any visitor can edit or delete the sample events. Running the seed again restores deleted sample events and makes the sold-out sample sold out again (#34), but it doesn't undo other edits.
+**Known tradeoff:** the live site's admin credentials are public in the README, so any visitor can edit or delete the sample events. Running the seed again restores deleted sample events and makes the sold-out sample sold out again (#34), but it doesn't undo other edits. The nightly run limits any damage to at most a day.
 
 ## 14. Logging in to browse events
 
@@ -494,7 +495,11 @@ Every request is checked in this order, and the first failure decides the respon
 ## 31. How `PUT /api/events/:id` updates [OQ-5]
 
 - **Partial update:** only the fields sent change, and at least one editable field must be sent.
-- **Resending an event's current start time isn't "moving it into the past"**, so it's accepted even after the event has started. Only a *changed* start time must be in the future (#6).
+- **Resending an event's current start time isn't a change**, so it's accepted even after the event has started.
+- **Once an event has started, its start time can't be changed at all**: a different `startsAt` gets **409 `EVENT_STARTED`** and nothing changes. Moving it back into the future would reopen booking on an event that already began. Its other fields stay editable (#6).
+- **An upcoming event can still be moved**, but only to a time in the future (#6). Moving an upcoming event that has bookings also moves their cancel deadline, since cancelling is allowed until the event starts. That is accepted as part of rescheduling.
+
+**Why 409:** the request is valid on its own but clashes with the event's current state (it has started), the same as booking a started event (#19).
 
 ## 32. Opening a single event [OQ-7]
 
