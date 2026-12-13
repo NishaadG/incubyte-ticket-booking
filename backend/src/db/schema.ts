@@ -6,7 +6,26 @@ import type { ColumnType, Generated, Selectable } from 'kysely';
  */
 export interface Database {
   users: UsersTable;
+  events: EventsTable;
 }
+
+export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export interface EventsTable {
+  id: Generated<string>;
+  code: string;
+  name: string;
+  venue: string;
+  category: Category;
+  startsAt: Date;
+  pricePaise: number;
+  seatsAvailable: number;
+  deletedAt: ColumnType<Date | null, Date | null | undefined, Date | null>;
+  createdAt: Generated<Date>;
+}
+
+export type EventRow = Selectable<EventsTable>;
 
 export type Role = 'user' | 'admin';
 
