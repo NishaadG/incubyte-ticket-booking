@@ -7,6 +7,10 @@ import { createAuthRouter } from './auth/auth-routes.js';
 import { AuthService } from './auth/auth-service.js';
 import { JwtTokenService } from './auth/jwt-token-service.js';
 import { KyselyUserRepository } from './auth/kysely-user-repository.js';
+import { BookingController } from './bookings/booking-controller.js';
+import { createBookingRouter } from './bookings/booking-routes.js';
+import { BookingService } from './bookings/booking-service.js';
+import { KyselyBookingRepository } from './bookings/kysely-booking-repository.js';
 import { loadConfig, type Config, type Env } from './config/load-config.js';
 import { createDatabase } from './db/database.js';
 import type { Database } from './db/schema.js';
@@ -63,6 +67,9 @@ export function buildApp({
 
   const events = new EventService(new KyselyEventRepository(db), now);
   apiRouter.use('/events', createEventRouter(new EventController(events), guards));
+
+  const bookings = new BookingService(new KyselyBookingRepository(db), now);
+  apiRouter.use(createBookingRouter(new BookingController(bookings), guards));
 
   additionalRoutes?.(apiRouter, guards);
 
