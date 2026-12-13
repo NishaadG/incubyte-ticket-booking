@@ -102,7 +102,7 @@ describe('events API (Slice 3)', () => {
       const res = await as(admin).post('/api/events', body(overrides));
 
       expect(res.status).toBe(400);
-      expect(res.body.errors.map((e: { field: string }) => e.field)).toEqual([field]);
+      expect((res.body as { errors: { field: string }[] }).errors.map((e) => e.field)).toEqual([field]);
     });
 
     it('rejects a start time in the past with 400 EVENT_IN_PAST, using the server clock (S3-05)', async () => {

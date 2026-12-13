@@ -10,6 +10,10 @@ import { KyselyUserRepository } from './auth/kysely-user-repository.js';
 import { loadConfig, type Config, type Env } from './config/load-config.js';
 import { createDatabase } from './db/database.js';
 import type { Database } from './db/schema.js';
+import { EventController } from './events/event-controller.js';
+import { createEventRouter } from './events/event-routes.js';
+import { EventService, type Clock } from './events/event-service.js';
+import { KyselyEventRepository } from './events/kysely-event-repository.js';
 import { createHealthRouter } from './health/health-routes.js';
 import { createApp } from './http/app.js';
 import { consoleLogger, type Logger } from './logging/logger.js';
@@ -23,6 +27,8 @@ export interface AppWiring {
   jwtExpiresInSeconds: number;
   logger: Logger;
   additionalRoutes?: AdditionalRoutes;
+  /** The server clock (A#15). Defaults to the real time. */
+  now?: Clock;
 }
 
 /**
@@ -30,7 +36,14 @@ export interface AppWiring {
  * framework), so the whole object graph is visible in one place. Tests call this too, so
  * they exercise exactly the production wiring.
  */
-export function buildApp({ db, jwtSecret, jwtExpiresInSeconds, logger, additionalRoutes }: AppWiring): Express {
+export function buildApp({
+  db,
+  jwtSecret,
+  jwtExpiresInSeconds,
+  logger,
+  additionalRoutes,
+  now = () => new Date(),
+}: AppWiring): Express {
   const auth = new AuthService(
     new KyselyUserRepository(db),
     new Argon2PasswordHasher(),
@@ -44,6 +57,10 @@ export function buildApp({ db, jwtSecret, jwtExpiresInSeconds, logger, additiona
     createHealthRouter(() => sql`select 1`.execute(db), logger),
   );
   apiRouter.use('/auth', createAuthRouter(new AuthController(auth)));
+
+  const events = new EventService(new KyselyEventRepository(db), now);
+  apiRouter.use('/events', createEventRouter(new EventController(events), guards));
+
   additionalRoutes?.(apiRouter, guards);
 
   return createApp({ logger, apiRouter });
