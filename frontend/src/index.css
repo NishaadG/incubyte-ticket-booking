@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+/* Design tokens from docs/DESIGN.md (ASSUMPTIONS #38). */
+@theme {
+  --color-coral-50: #fff4f0;
+  --color-coral-100: #ffe4da;
+  --color-coral-500: #f26b4f; /* decoration only, never text */
+  --color-coral-600: #e0553a;
+  --color-coral-700: #c2412d; /* buttons and links: 5.1:1 on white */
+  --color-coral-800: #9f3324;
+}
+
+@layer base {
+  html {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-coral-700;
+  }
+}
