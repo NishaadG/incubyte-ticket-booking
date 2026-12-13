@@ -193,28 +193,28 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 - [x] S4-09 The database rejects any write that would make `seats_available` negative (check constraint, tested by a direct write).
 
 **4b. Add seats (A#7)**
-- [ ] S4-10 An admin adding 1 to 10,000 seats raises seats available by exactly that amount.
-- [ ] S4-11 0, 10,001 or a fractional amount returns 400. Seats available don't change.
-- [ ] S4-12 A result above 150,000 returns 409 `SEAT_CAP_EXCEEDED` and changes nothing. A result of exactly 150,000 is accepted.
-- [ ] S4-13 Adding seats to an event that has started returns 409 `EVENT_STARTED`. An unknown or deleted event returns 404. A non-admin gets 403.
+- [x] S4-10 An admin adding 1 to 10,000 seats raises seats available by exactly that amount.
+- [x] S4-11 0, 10,001 or a fractional amount returns 400. Seats available don't change.
+- [x] S4-12 A result above 150,000 returns 409 `SEAT_CAP_EXCEEDED` and changes nothing. A result of exactly 150,000 is accepted.
+- [x] S4-13 Adding seats to an event that has started returns 409 `EVENT_STARTED`. An unknown or deleted event returns 404. A non-admin gets 403.
 
 **4c. Cancel (A#12, A#18, A#20)**
-- [ ] S4-14 The owner cancelling a confirmed booking for an upcoming event sets it to `cancelled` and returns all of its tickets to seats available.
-- [ ] S4-15 Other bookings for the same event are unaffected.
-- [ ] S4-16 The owner cancelling an already cancelled booking gets 409 `BOOKING_ALREADY_CANCELLED`. A booking whose event has started gets 409 `EVENT_STARTED`.
-- [ ] S4-17 Another user's booking returns 404 with a body identical to the one for an unknown id. The same holds when that booking is already cancelled or its event has started (404, not 409), and when the caller is an admin.
-- [ ] S4-18 A malformed booking id returns 400.
-- [ ] S4-19 In every rejected case, seats available and the booking status don't change.
+- [x] S4-14 The owner cancelling a confirmed booking for an upcoming event sets it to `cancelled` and returns all of its tickets to seats available.
+- [x] S4-15 Other bookings for the same event are unaffected.
+- [x] S4-16 The owner cancelling an already cancelled booking gets 409 `BOOKING_ALREADY_CANCELLED`. A booking whose event has started gets 409 `EVENT_STARTED`.
+- [x] S4-17 Another user's booking returns 404 with a body identical to the one for an unknown id. The same holds when that booking is already cancelled or its event has started (404, not 409), and when the caller is an admin.
+- [x] S4-18 A malformed booking id returns 400.
+- [x] S4-19 In every rejected case, seats available and the booking status don't change.
 
 **4d. My Bookings (A#11, A#12, A#16)**
-- [ ] S4-20 `GET /api/bookings/me` returns all of the caller's bookings, including cancelled ones, newest first, and nobody else's.
-- [ ] S4-21 Each booking includes its status, tickets, total, booking time and the event's details, even when the event has been deleted.
-- [ ] S4-22 `eventCancelledByOrganiser` is true only when the event was deleted before it started. That holds even on a booking the user had already cancelled. It is false when the event was deleted after it started.
+- [x] S4-20 `GET /api/bookings/me` returns all of the caller's bookings, including cancelled ones, newest first, and nobody else's.
+- [x] S4-21 Each booking includes its status, tickets, total, booking time and the event's details, even when the event has been deleted.
+- [x] S4-22 `eventCancelledByOrganiser` is true only when the event was deleted before it started. That holds even on a booking the user had already cancelled. It is false when the event was deleted after it started.
 
 **4e. Deleting an event that has bookings (A#16)**
-- [ ] S4-23 Deleting an upcoming event sets every `confirmed` booking to `cancelled` and returns their tickets to seats available.
-- [ ] S4-24 Deleting an event that has started leaves its bookings exactly as they were.
-- [ ] S4-25 The soft delete and the cancellations happen all or nothing: if any step fails, the event and its bookings are left unchanged.
+- [x] S4-23 Deleting an upcoming event sets every `confirmed` booking to `cancelled` and returns their tickets to seats available.
+- [x] S4-24 Deleting an event that has started leaves its bookings exactly as they were.
+- [x] S4-25 The soft delete and the cancellations happen all or nothing: if any step fails, the event and its bookings are left unchanged.
 
 **Tests (A#16, A#18)**
 
