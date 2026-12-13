@@ -10,6 +10,8 @@ import {
   type NewEvent,
 } from '../../../src/events/event-repository.js';
 import { EventService } from '../../../src/events/event-service.js';
+import type { Booking } from '../../../src/bookings/booking-repository.js';
+import { InMemoryBookingRepository } from '../fakes/in-memory-booking-repository.js';
 
 const NOW = new Date('2027-01-15T10:00:00Z');
 const HOUR = 60 * 60 * 1000;
@@ -39,12 +41,6 @@ class InMemoryEventRepository implements EventRepository {
     return Promise.resolve(event);
   }
 
-  softDelete(id: string, at: Date): Promise<boolean> {
-    const event = this.events.find((e) => e.id === id && e.deletedAt === null);
-    if (event) event.deletedAt = at;
-    return Promise.resolve(event !== undefined);
-  }
-
   list(query: EventQuery): Promise<Event[]> {
     this.lastQuery = query;
     return Promise.resolve(this.events.filter((e) => e.deletedAt === null));
@@ -64,12 +60,29 @@ const newEvent = (overrides: Partial<NewEvent> = {}): NewEvent => ({
 
 describe('EventService', () => {
   let repo: InMemoryEventRepository;
+  let scopes: InMemoryBookingRepository;
   let events: EventService;
 
   beforeEach(() => {
     repo = new InMemoryEventRepository();
-    events = new EventService(repo, () => NOW);
+    // Shares the same events array, as both repositories share one database.
+    scopes = new InMemoryBookingRepository(repo.events, [], () => NOW);
+    events = new EventService(repo, scopes, () => NOW);
   });
+
+  const booking = (eventId: string, tickets: number, status: Booking['status'] = 'confirmed'): Booking => {
+    const b: Booking = {
+      id: randomUUID(),
+      userId: randomUUID(),
+      eventId,
+      tickets,
+      totalPricePaise: 0,
+      status,
+      bookedAt: NOW,
+    };
+    scopes.bookings.push(b);
+    return b;
+  };
 
   describe('create', () => {
     it('creates an event that starts in the future', async () => {
@@ -171,10 +184,62 @@ describe('EventService', () => {
       await expect(events.delete(id)).rejects.toBeInstanceOf(NotFoundError);
     });
 
+    it('cancels the confirmed bookings of an upcoming event and returns their seats (S4-23, A#16)', async () => {
+      const { id } = await events.create(newEvent({ seatsAvailable: 10 }));
+      const stored = repo.events[0];
+      if (stored) stored.seatsAvailable = 5; // 5 seats already booked below
+      const a = booking(id, 2);
+      const b = booking(id, 3);
+      const alreadyCancelled = booking(id, 4, 'cancelled');
+
+      await events.delete(id);
+
+      expect([a.status, b.status, alreadyCancelled.status]).toEqual(['cancelled', 'cancelled', 'cancelled']);
+      expect(repo.events[0]?.seatsAvailable).toBe(10);
+    });
+
+    it('leaves the bookings of an event that has started exactly as they were (S4-24, A#16)', async () => {
+      repo.events.push({ id: 'started', deletedAt: null, ...newEvent({ startsAt: new Date(NOW.getTime() - HOUR) }) });
+      const b = booking('started', 2);
+
+      await events.delete('started');
+
+      expect(b.status).toBe('confirmed');
+      expect(repo.events[0]?.deletedAt).toEqual(NOW);
+    });
+
     it('returns an event that has started to anyone (A#32)', async () => {
       repo.events.push({ id: 'started', deletedAt: null, ...newEvent({ startsAt: new Date(NOW.getTime() - HOUR) }) });
 
       await expect(events.get('started')).resolves.toMatchObject({ id: 'started' });
+    });
+  });
+
+  describe('addSeats', () => {
+    it('raises seats available by exactly the amount (S4-10)', async () => {
+      const { id } = await events.create(newEvent({ seatsAvailable: 100 }));
+
+      await expect(events.addSeats(id, 50)).resolves.toMatchObject({ id, seatsAvailable: 150 });
+      expect(repo.events[0]?.seatsAvailable).toBe(150);
+    });
+
+    it('accepts reaching exactly 150,000, and refuses going past it with 409 SEAT_CAP_EXCEEDED (S4-12)', async () => {
+      const { id } = await events.create(newEvent({ seatsAvailable: 140000 }));
+
+      await events.addSeats(id, 10000);
+      await expect(events.addSeats(id, 1)).rejects.toMatchObject({ code: 'SEAT_CAP_EXCEEDED' });
+      expect(repo.events[0]?.seatsAvailable).toBe(150000);
+    });
+
+    it('refuses an event that has started with 409 EVENT_STARTED, and 404s unknown or deleted events (S4-13)', async () => {
+      repo.events.push({ id: 'started', deletedAt: null, ...newEvent({ startsAt: new Date(NOW.getTime() - HOUR) }) });
+      const { id } = await events.create(newEvent({ code: 'GONE-1' }));
+      await events.delete(id);
+
+      await expect(events.addSeats('started', 1)).rejects.toBeInstanceOf(ConflictError);
+      await expect(events.addSeats('started', 1)).rejects.toMatchObject({ code: 'EVENT_STARTED' });
+      await expect(events.addSeats(id, 1)).rejects.toMatchObject({ code: 'EVENT_NOT_FOUND' });
+      await expect(events.addSeats(randomUUID(), 1)).rejects.toBeInstanceOf(NotFoundError);
     });
   });
 
