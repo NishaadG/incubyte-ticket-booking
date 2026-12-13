@@ -193,7 +193,6 @@ Coverage is reported, not enforced: a threshold tends to reward padding tests ra
 
 ## My AI Usage
 
-My AI Usage
 
 I'll be upfront: Claude Code (Claude Opus) wrote 100% of the code in this repo. I didn't write a single line by hand. What I owned was every decision about how it should work.
 
