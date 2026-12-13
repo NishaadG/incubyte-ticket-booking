@@ -296,19 +296,19 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 
 **Goal:** a live, documented, reviewable submission.
 
-- [ ] S7-01 The frontend, API and PostgreSQL are deployed. The migrations are applied, and the seed has been run with credentials kept in the platform's environment settings (Render for the API and static frontend, Neon for the database, A#37).
+- [x] S7-01 The frontend, API and PostgreSQL are deployed. The migrations are applied, and the seed has been run with credentials kept in the platform's environment settings (Render for the API and static frontend, Neon for the database, A#37).
 - [ ] S7-02 The live login page shows the demo button, and both the admin and demo logins work.
-- [ ] S7-03 The README explains the project and covers local setup for the backend and frontend: Docker Compose, the env file, migrations, the seed, running the app and running the tests.
+- [x] S7-03 The README explains the project and covers local setup for the backend and frontend: Docker Compose, the env file, migrations, the seed, running the app and running the tests.
 - [ ] S7-04 The README includes screenshots of the main screens.
 - [ ] S7-05 The README has a "My AI Usage" section.
 - [ ] S7-06 The README gives the live URL and the admin and demo credentials (A#13).
-- [ ] S7-06b A scheduled GitHub Action runs the seed against production every night, restoring deleted samples and re-selling the sold-out one, using credentials stored as GitHub Actions secrets. The README mentions it next to the published admin credentials (A#13).
-- [ ] S7-06a The README explains, next to the live link, that the first request after an idle period takes about a minute while the free API wakes up (A#37).
-- [ ] S7-07 The README includes a test report with the final results and the coverage summary.
-- [ ] S7-08 The README includes the "for a real product" notes: public browsing (A#14), capacity reduction (A#17) and refresh tokens (A#21).
-- [ ] S7-09 The README includes the known tradeoffs: register reveals that an email exists (A#1), public admin credentials (A#13), logout only in the browser and token in `localStorage` (A#21), paise in the database (A#9), no pagination (A#10), and when to switch to one database per worker (A#22).
+- [x] S7-06b A scheduled GitHub Action runs the seed against production every night, restoring deleted samples and re-selling the sold-out one, using credentials stored as GitHub Actions secrets. The README mentions it next to the published admin credentials (A#13).
+- [x] S7-06a The README explains, next to the live link, that the first request after an idle period takes about a minute while the free API wakes up (A#37).
+- [x] S7-07 The README includes a test report with the final results and the coverage summary.
+- [x] S7-08 The README includes the "for a real product" notes: public browsing (A#14), capacity reduction (A#17) and refresh tokens (A#21).
+- [x] S7-09 The README includes the known tradeoffs: register reveals that an email exists (A#1), public admin credentials (A#13), logout only in the browser and token in `localStorage` (A#21), paise in the database (A#9), no pagination (A#10), and when to switch to one database per worker (A#22).
 - [ ] S7-10 `prompts/` holds the unedited AI chat history.
-- [ ] S7-11 The commit history shows red, green and refactor commits with Co-Authored-By trailers (CLAUDE.md).
+- [x] S7-11 The commit history shows red, green and refactor commits with Co-Authored-By trailers (CLAUDE.md).
 
 **Out of scope:** custom domain, monitoring and alerting, backups.
 
