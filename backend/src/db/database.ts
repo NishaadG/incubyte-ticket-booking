@@ -2,6 +2,10 @@ import { CamelCasePlugin, Kysely, PostgresDialect } from 'kysely';
 import pg from 'pg';
 import type { Database } from './schema.js';
 
+// pg returns bigint (int8) columns as strings by default, to be safe beyond 2^53. Our only
+// bigint is a booking total, at most 1.5 × 10^13 paise, well within exact JavaScript numbers.
+pg.types.setTypeParser(pg.types.builtins.INT8, (value) => Number(value));
+
 export interface DatabaseOptions {
   /** Most connections the pool may open. Tests for simultaneous requests need more than 1 (ASSUMPTIONS #18). */
   maxConnections?: number;
