@@ -255,34 +255,34 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 **Goal:** a responsive React and Tailwind SPA that covers every flow in the brief. It mirrors the server's rules only for display, and the server still decides (A#15). The visual direction is A#35.
 
 **6a. Auth (A#14, A#21)**
-- [ ] S6-01 A visitor who isn't logged in sees the login page, with a one-line description of the app, the login form and a link to register.
-- [ ] S6-02 The "Log in as demo user" button appears only when the frontend build has the demo credentials set. It logs in through `POST /api/auth/login`.
-- [ ] S6-03 A successful login stores the token and goes to the upcoming events page. Wrong credentials show an error message.
-- [ ] S6-04 The registration form shows the server's field errors next to the matching fields. A successful registration logs the user in and goes to the events page (A#26).
-- [ ] S6-05 Any 401 response clears the token and sends the user to the login page.
-- [ ] S6-06 Logging out clears the token and shows the login page.
-- [ ] S6-06a On load, the login page calls `GET /api/health`. Until it answers, it shows "Waking the server up, about a minute…" and keeps the form disabled, then enables it (A#37).
+- [x] S6-01 A visitor who isn't logged in sees the login page, with a one-line description of the app, the login form and a link to register.
+- [x] S6-02 The "Log in as demo user" button appears only when the frontend build has the demo credentials set. It logs in through `POST /api/auth/login`.
+- [x] S6-03 A successful login stores the token and goes to the upcoming events page. Wrong credentials show an error message.
+- [x] S6-04 The registration form shows the server's field errors next to the matching fields. A successful registration logs the user in and goes to the events page (A#26).
+- [x] S6-05 Any 401 response clears the token and sends the user to the login page.
+- [x] S6-06 Logging out clears the token and shows the login page.
+- [x] S6-06a On load, the login page calls `GET /api/health`. Until it answers, it shows "Waking the server up, about a minute…" and keeps the form disabled, then enables it (A#37).
 
 **6b. Events and booking (A#8 to A#10, A#15)**
-- [ ] S6-07 The events page lists upcoming events with name, venue, category, date and time in the browser's time zone, the price formatted as ₹, and seats available.
-- [ ] S6-08 The search panel filters by name, venue, category, date range and price range. Prices are typed in ₹ and sent in paise.
-- [ ] S6-09 A picked `from` date is sent as 00:00:00.000 and a `to` date as 23:59:59.999, in the browser's time zone and with the offset.
-- [ ] S6-10 When nothing matches, an empty state is shown.
-- [ ] S6-11 Book is disabled when an event is sold out, or has started by the browser's clock. It updates while the page stays open, without a reload.
-- [ ] S6-12 The ticket-count input accepts only whole numbers from 1 to seats available. Any other value disables confirming.
-- [ ] S6-13 A successful booking confirms to the user and shows the new seats available. A rejected one shows a message chosen by the error `code`.
+- [x] S6-07 The events page lists upcoming events with name, venue, category, date and time in the browser's time zone, the price formatted as ₹, and seats available.
+- [x] S6-08 The search panel filters by name, venue, category, date range and price range. Prices are typed in ₹ and sent in paise.
+- [x] S6-09 A picked `from` date is sent as 00:00:00.000 and a `to` date as 23:59:59.999, in the browser's time zone and with the offset.
+- [x] S6-10 When nothing matches, an empty state is shown.
+- [x] S6-11 Book is disabled when an event is sold out, or has started by the browser's clock. It updates while the page stays open, without a reload.
+- [x] S6-12 The ticket-count input accepts only whole numbers from 1 to seats available. Any other value disables confirming.
+- [x] S6-13 A successful booking confirms to the user and shows the new seats available. A rejected one shows a message chosen by the error `code`.
 
 **6c. My Bookings (A#11, A#12, A#16)**
-- [ ] S6-14 Bookings are grouped by event, newest first, and each shows its status as text (not colour alone).
-- [ ] S6-15 Cancel appears only on confirmed bookings whose event hasn't started. Cancelling updates the status shown.
-- [ ] S6-16 Bookings for an event deleted before it started show "This event was cancelled by the organiser."
+- [x] S6-14 Bookings are grouped by event, newest first, and each shows its status as text (not colour alone).
+- [x] S6-15 Cancel appears only on confirmed bookings whose event hasn't started. Cancelling updates the status shown.
+- [x] S6-16 Bookings for an event deleted before it started show "This event was cancelled by the organiser."
 
 **6d. Admin (A#7, A#15, A#17)**
-- [ ] S6-17 Admin screens and links appear only for admins (the role comes from A#26).
-- [ ] S6-18 Admins can create events. The price is typed in ₹ (up to 2 decimals), and invalid amounts are rejected before sending.
-- [ ] S6-19 The edit form has no seats field. Server errors, such as a code clash, are shown on the matching field.
-- [ ] S6-20 Admins can delete events, after confirming a warning that confirmed bookings will be cancelled (A#35), and add seats, with server errors shown.
-- [ ] S6-21 A "show past events" toggle reveals started events, marked "Started" with Book disabled, and they can still be edited or deleted.
+- [x] S6-17 Admin screens and links appear only for admins (the role comes from A#26).
+- [x] S6-18 Admins can create events. The price is typed in ₹ (up to 2 decimals), and invalid amounts are rejected before sending.
+- [x] S6-19 The edit form has no seats field. Server errors, such as a code clash, are shown on the matching field.
+- [x] S6-20 Admins can delete events, after confirming a warning that confirmed bookings will be cancelled (A#35), and add seats, with server errors shown.
+- [x] S6-21 A "show past events" toggle reveals started events, marked "Started" with Book disabled, and they can still be edited or deleted.
 
 **6e. Cross-cutting**
 - [ ] S6-22 The layout works at 375, 768, 1024 and 1440 px without horizontal scrolling. Every control can be used from the keyboard and shows a visible focus indicator.
