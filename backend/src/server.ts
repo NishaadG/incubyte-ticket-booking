@@ -1,5 +1,5 @@
 import { Router, type Express } from 'express';
-import type { Kysely } from 'kysely';
+import { sql, type Kysely } from 'kysely';
 import { Argon2PasswordHasher } from './auth/argon2-password-hasher.js';
 import { AuthController } from './auth/auth-controller.js';
 import { createAuthGuards, type AuthGuards } from './auth/auth-guards.js';
@@ -10,6 +10,7 @@ import { KyselyUserRepository } from './auth/kysely-user-repository.js';
 import { loadConfig, type Config, type Env } from './config/load-config.js';
 import { createDatabase } from './db/database.js';
 import type { Database } from './db/schema.js';
+import { createHealthRouter } from './health/health-routes.js';
 import { createApp } from './http/app.js';
 import { consoleLogger, type Logger } from './logging/logger.js';
 
@@ -38,6 +39,10 @@ export function buildApp({ db, jwtSecret, jwtExpiresInSeconds, logger, additiona
   const guards = createAuthGuards(auth);
 
   const apiRouter = Router();
+  apiRouter.use(
+    '/health',
+    createHealthRouter(() => sql`select 1`.execute(db), logger),
+  );
   apiRouter.use('/auth', createAuthRouter(new AuthController(auth)));
   additionalRoutes?.(apiRouter, guards);
 
