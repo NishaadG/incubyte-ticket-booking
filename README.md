@@ -27,10 +27,10 @@ A full-stack app for browsing upcoming events and booking tickets, built test-fi
 | ![Login page](docs/screenshots/login.png) | ![Events with search](docs/screenshots/events-search.png) |
 | **Booking dialog** | **My Bookings** |
 | ![Booking dialog](docs/screenshots/booking-dialog.png) | ![My Bookings](docs/screenshots/my-bookings.png) |
-| **Admin** | |
-| ![Admin](docs/screenshots/admin.png) | |
+| **Admin** | **Events on a phone (375 px)** |
+| ![Admin](docs/screenshots/admin.png) | <img src="docs/screenshots/events-mobile.png" alt="Events on a 375 px phone screen" width="260"> |
 
-The first four are from the live site, logged in through the demo button. The admin screen is from a local run with the same seed data.
+All but the admin screen are from the live site, logged in through the demo button. The admin screen is from a local run with the same seed data. Login, events, the booking dialog and My Bookings were checked at 375, 768, 1024 and 1440 px: no horizontal scrolling, nothing cut off, and a visible focus outline on every tab stop.
 
 ## Where the decisions are
 

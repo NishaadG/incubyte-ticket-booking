@@ -285,7 +285,7 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 - [x] S6-21 A "show past events" toggle reveals started events, marked "Started" with Book disabled, and they can still be edited or deleted.
 
 **6e. Cross-cutting**
-- [ ] S6-22 The layout works at 375, 768, 1024 and 1440 px without horizontal scrolling. Every control can be used from the keyboard and shows a visible focus indicator.
+- [x] S6-22 The layout works at 375, 768, 1024 and 1440 px without horizontal scrolling. Every control can be used from the keyboard and shows a visible focus indicator.
 
 **Tests (A#23):** Vitest and React Testing Library, with MSW standing in for the API. These plain functions are written test-first: date-range conversion, rupees ↔ paise, and the booking rules (Book disabled, Cancel shown, ticket count valid). Component tests cover the Book button, the ticket input, Cancel visibility and 401 handling. CI also runs the frontend typecheck and tests. A Playwright smoke test of the demo flow is optional.
 **Out of scope:** public browsing (A#14), pagination, dark mode, offline support.
