@@ -15,8 +15,8 @@ A full-stack app for browsing upcoming events and booking tickets, built test-fi
 
 | Login | Email | Password |
 |---|---|---|
-| **Demo user** (or click "Log in as demo user") | `<!-- TODO: demo email -->` | `<!-- TODO: demo password -->` |
-| **Admin** | `<!-- TODO: admin email -->` | `<!-- TODO: admin password -->` |
+| **Demo user** (or click "Log in as demo user") | `demo@example.com` | `123456789` |
+| **Admin** | `admin@example.com` | `123456789` |
 
 **Nightly reseed.** Because the admin login is public, anyone could delete or edit the sample events. A GitHub Actions workflow ([`.github/workflows/reseed.yml`](.github/workflows/reseed.yml)) runs the seed against production every night at 02:00 IST. It restores deleted sample events and makes the sold-out sample sold out again, so a reviewer always finds a populated demo. It reads the database address and seed credentials from GitHub Actions secrets only.
 
