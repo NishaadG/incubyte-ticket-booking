@@ -87,6 +87,7 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 
 **CI**
 - [x] S1-12 CI runs on every push. It runs the typecheck, all tests and coverage (`text`, `html`, `json-summary`, v8 provider; A#22), and fails if any step fails.
+- [ ] S1-13 `GET /api/health` needs no login and returns 200 `{ "status": "ok" }` when the API and the database answer, or 503 problem+json `SERVICE_UNAVAILABLE` when the database doesn't, logging the real error (A#37).
 
 **Tests:** unit tests for `loadConfig(env)`, written as a plain function (S1-01 to S1-04). An API test for each of S1-07 to S1-11; for S1-10 and S1-11, the logger is a fake that the test can inspect.
 **Out of scope:** the database, migrations, auth, any domain endpoint, coverage thresholds (A#36).
@@ -259,6 +260,7 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 - [ ] S6-04 The registration form shows the server's field errors next to the matching fields. A successful registration logs the user in and goes to the events page (A#26).
 - [ ] S6-05 Any 401 response clears the token and sends the user to the login page.
 - [ ] S6-06 Logging out clears the token and shows the login page.
+- [ ] S6-06a On load, the login page calls `GET /api/health`. Until it answers, it shows "Waking the server up, about a minute…" and keeps the form disabled, then enables it (A#37).
 
 **6b. Events and booking (A#8 to A#10, A#15)**
 - [ ] S6-07 The events page lists upcoming events with name, venue, category, date and time in the browser's time zone, the price formatted as ₹, and seats available.
@@ -293,12 +295,13 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 
 **Goal:** a live, documented, reviewable submission.
 
-- [ ] S7-01 The frontend, API and PostgreSQL are deployed. The migrations are applied, and the seed has been run with credentials kept in the platform's environment settings (the platform is A#29).
+- [ ] S7-01 The frontend, API and PostgreSQL are deployed. The migrations are applied, and the seed has been run with credentials kept in the platform's environment settings (Render for the API and static frontend, Neon for the database, A#37).
 - [ ] S7-02 The live login page shows the demo button, and both the admin and demo logins work.
 - [ ] S7-03 The README explains the project and covers local setup for the backend and frontend: Docker Compose, the env file, migrations, the seed, running the app and running the tests.
 - [ ] S7-04 The README includes screenshots of the main screens.
 - [ ] S7-05 The README has a "My AI Usage" section.
 - [ ] S7-06 The README gives the live URL and the admin and demo credentials (A#13).
+- [ ] S7-06a The README explains, next to the live link, that the first request after an idle period takes about a minute while the free API wakes up (A#37).
 - [ ] S7-07 The README includes a test report with the final results and the coverage summary.
 - [ ] S7-08 The README includes the "for a real product" notes: public browsing (A#14), capacity reduction (A#17) and refresh tokens (A#21).
 - [ ] S7-09 The README includes the known tradeoffs: register reveals that an email exists (A#1), public admin credentials (A#13), logout only in the browser and token in `localStorage` (A#21), paise in the database (A#9), no pagination (A#10), and when to switch to one database per worker (A#22).

@@ -530,3 +530,21 @@ Every request is checked in this order, and the first failure decides the respon
 - **ESLint and Prettier** check the code, and run in CI.
 - **Other 4xx errors raised by Express keep their own status** (e.g. 415 for an unsupported charset) instead of becoming a 500.
 - **`.env.example` leaves `JWT_SECRET` empty**, with a command for generating one, so no placeholder can ever work as a known secret.
+
+## 37. Hosting
+
+| Part | Where | Why |
+|---|---|---|
+| **API** | **Render** free web service: one long-running Node process | It keeps a normal connection pool, the same setup the concurrency tests check (#18). |
+| **Database** | **Neon** free tier, using its **direct** (not pooled) connection address | Render's free database expires after 30 days, a risk if interview rounds drag on. Neon's free tier doesn't expire. The API is a long-running process with its own pool, so Neon's pooler isn't needed, and its per-transaction limitations never come up. |
+| **Frontend** | **Render static site** | Static sites never sleep, so the login page always loads immediately. |
+
+- **Cost: free.** No paid plan.
+- **Waking up:** Render's free API sleeps after 15 minutes without traffic, and the first request after that takes about a minute.
+  - **`GET /api/health`** is public and needs no login (an exception to #14, since it carries no data). It returns 200 `{ "status": "ok" }` when the API and the database both answer. If the database doesn't answer, it returns 503 problem+json `SERVICE_UNAVAILABLE` and logs the real error.
+  - **The login page calls it on load.** While waiting, it shows "Waking the server up, about a minute…" instead of looking broken, and it enables the form once the API answers.
+  - **The README mentions the wake-up** next to the live link.
+- **Render's health check** uses `/api/health`.
+- **Migrations run against Neon** from the deploy step (`npm run migrate:prod`). The seed is run once by hand (#29).
+
+**Known tradeoff:** the first visitor after an idle period waits about a minute, which the login page explains. A paid plan would remove the wait, but the project stays free.
