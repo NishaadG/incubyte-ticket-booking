@@ -30,6 +30,8 @@ A full-stack app for browsing upcoming events and booking tickets, built test-fi
 | **Admin** | |
 | ![Admin](docs/screenshots/admin.png) | |
 
+The first four are from the live site, logged in through the demo button. The admin screen is from a local run with the same seed data.
+
 ## Where the decisions are
 
 - **[`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md):** every rule the brief left open (38 sections), each with its reason. Agreed before and during building.

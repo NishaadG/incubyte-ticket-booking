@@ -297,11 +297,11 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 **Goal:** a live, documented, reviewable submission.
 
 - [x] S7-01 The frontend, API and PostgreSQL are deployed. The migrations are applied, and the seed has been run with credentials kept in the platform's environment settings (Render for the API and static frontend, Neon for the database, A#37).
-- [ ] S7-02 The live login page shows the demo button, and both the admin and demo logins work.
+- [x] S7-02 The live login page shows the demo button, and both the admin and demo logins work.
 - [x] S7-03 The README explains the project and covers local setup for the backend and frontend: Docker Compose, the env file, migrations, the seed, running the app and running the tests.
-- [ ] S7-04 The README includes screenshots of the main screens.
+- [x] S7-04 The README includes screenshots of the main screens.
 - [ ] S7-05 The README has a "My AI Usage" section.
-- [ ] S7-06 The README gives the live URL and the admin and demo credentials (A#13).
+- [x] S7-06 The README gives the live URL and the admin and demo credentials (A#13).
 - [x] S7-06b A scheduled GitHub Action runs the seed against production every night, restoring deleted samples and re-selling the sold-out one, using credentials stored as GitHub Actions secrets. The README mentions it next to the published admin credentials (A#13).
 - [x] S7-06a The README explains, next to the live link, that the first request after an idle period takes about a minute while the free API wakes up (A#37).
 - [x] S7-07 The README includes a test report with the final results and the coverage summary.
