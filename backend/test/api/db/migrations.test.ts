@@ -26,13 +26,15 @@ describe('migrations', () => {
     await expect(runMigrations(TEST_DATABASE_URL, 'latest')).resolves.toBeUndefined();
   });
 
-  it('reports a failed migration with its cause', async () => {
-    await sql`drop table users`.execute(t.db);
-
-    await expect(runMigrations(TEST_DATABASE_URL, 'down')).rejects.toThrow(/create-users.*users/);
-
-    await sql`delete from kysely_migration`.execute(t.db);
-    await runMigrations(TEST_DATABASE_URL, 'latest');
-    expect(await tableExists('users')).toBe(true);
+  it('reports a migration problem with its cause, and changes nothing', async () => {
+    // A record of a migration that no longer exists: the migrator refuses to run.
+    // This doesn't depend on which migration is last, and leaves the schema intact.
+    await sql`insert into kysely_migration (name, timestamp) values ('2000-01-01-missing', now())`.execute(t.db);
+    try {
+      await expect(runMigrations(TEST_DATABASE_URL, 'latest')).rejects.toThrow(/failed:.*missing/i);
+      expect(await tableExists('users')).toBe(true);
+    } finally {
+      await sql`delete from kysely_migration where name = '2000-01-01-missing'`.execute(t.db);
+    }
   });
 });
