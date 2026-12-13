@@ -553,3 +553,12 @@ Every request is checked in this order, and the first failure decides the respon
 - **Migrations run against Neon** from the deploy step (`npm run migrate:prod`). The seed is run once by hand (#29).
 
 **Known tradeoff:** the first visitor after an idle period waits about a minute, which the login page explains. A paid plan would remove the wait, but the project stays free.
+
+## 38. Visual design
+
+Decided in the design session before Slice 6 (#35). The full brief is **`docs/DESIGN.md`**.
+
+- **Look:** clean and light.
+- **Accent:** coral. Buttons and links use the darker `#C2412D` so text meets WCAG AA contrast.
+- **Event list:** a card grid (1, 2 or 3 columns by screen size).
+- **Distinguishing events without images:** a gradient and an icon per category (concert, conference, sports, theatre).
