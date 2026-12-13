@@ -18,11 +18,7 @@ describe('events table', () => {
   });
 
   const insert = (overrides: Record<string, unknown> = {}) =>
-    t.db
-      .insertInto('events')
-      .values(event(overrides) as never)
-      .returningAll()
-      .executeTakeFirstOrThrow();
+    t.db.insertInto('events').values(event(overrides)).returningAll().executeTakeFirstOrThrow();
 
   it('gives a new event a UUID id, no deleted_at and a creation time', async () => {
     const row = await insert();
