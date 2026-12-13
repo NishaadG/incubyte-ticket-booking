@@ -237,13 +237,13 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 
 **Goal:** one command that can be run again safely and makes both roles and a realistic catalogue available straight away.
 
-- [ ] S5-01 The seed creates an admin from `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD`. If that account already exists, the seed updates it.
-- [ ] S5-02 The seed creates a normal demo user from the `DEMO_USER_*` variables. If that account already exists, the seed updates it.
-- [ ] S5-03 A missing credential variable stops the seed with a message naming it. No credentials are in the code, and `.env.example` lists the names with placeholder values.
-- [ ] S5-04 The sample events cover all four categories. Their dates are relative to when the seed runs and spread over roughly 1 to 4 months, so the demo stays populated through 2–3 weeks of interviews (A#13).
-- [ ] S5-05 One sample event is sold out: it is created with a few seats, which are then all booked as the demo user. It shows 0 seats, and the demo user has a confirmed booking for it.
-- [ ] S5-06 Running the seed again duplicates nothing. Sample events whose codes already exist aren't created again or edited; the only changes the seed makes to them are restoring deleted samples and selling out the sold-out sample again (S5-07, A#34).
-- [ ] S5-07 Running the seed again after a sample event was deleted restores it (clears `deleted_at`, same code). Bookings the deletion cancelled stay cancelled. The sold-out sample is sold out again afterwards (A#34).
+- [x] S5-01 The seed creates an admin from `ADMIN_EMAIL`, `ADMIN_NAME` and `ADMIN_PASSWORD`. If that account already exists, the seed updates it.
+- [x] S5-02 The seed creates a normal demo user from the `DEMO_USER_*` variables. If that account already exists, the seed updates it.
+- [x] S5-03 A missing credential variable stops the seed with a message naming it. No credentials are in the code, and `.env.example` lists the names with placeholder values.
+- [x] S5-04 The sample events cover all four categories. Their dates are relative to when the seed runs and spread over roughly 1 to 4 months, so the demo stays populated through 2–3 weeks of interviews (A#13).
+- [x] S5-05 One sample event is sold out: it is created with a few seats, which are then all booked as the demo user. It shows 0 seats, and the demo user has a confirmed booking for it.
+- [x] S5-06 Running the seed again duplicates nothing. Sample events whose codes already exist aren't created again or edited; the only changes the seed makes to them are restoring deleted samples and selling out the sold-out sample again (S5-07, A#34).
+- [x] S5-07 Running the seed again after a sample event was deleted restores it (clears `deleted_at`, same code). Bookings the deletion cancelled stay cancelled. The sold-out sample is sold out again afterwards (A#34).
 
 **Tests:** API-project tests run the seed twice against the test database and check the counts and the effect of S5-01 to S5-06.
 **Out of scope:** an endpoint for promoting users, undoing admin edits to sample events.
