@@ -9,7 +9,11 @@ describe('users table', () => {
   const user = (email: string) => ({ name: 'Asha', email, passwordHash: 'hash' });
 
   it('gives a new user a UUID id, the user role and a creation time by default', async () => {
-    const row = await t.db.insertInto('users').values(user('asha@example.com')).returningAll().executeTakeFirstOrThrow();
+    const row = await t.db
+      .insertInto('users')
+      .values(user('asha@example.com'))
+      .returningAll()
+      .executeTakeFirstOrThrow();
 
     expect(row.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(row.role).toBe('user');
