@@ -35,6 +35,8 @@ export interface AppWiring {
   now?: Clock;
   /** Only tests pass this, to hash faster. Defaults to PRODUCTION_HASHING. */
   passwordHashing?: HashingCost;
+  /** The frontend origin allowed by CORS (A#29). */
+  corsOrigin?: string;
 }
 
 /**
@@ -50,6 +52,7 @@ export function buildApp({
   additionalRoutes,
   now = () => new Date(),
   passwordHashing = PRODUCTION_HASHING,
+  corsOrigin,
 }: AppWiring): Express {
   const auth = new AuthService(
     new KyselyUserRepository(db),
@@ -74,7 +77,7 @@ export function buildApp({
 
   additionalRoutes?.(apiRouter, guards);
 
-  return createApp({ logger, apiRouter });
+  return createApp({ logger, apiRouter, ...(corsOrigin !== undefined && { corsOrigin }) });
 }
 
 export interface ServerDependencies {
@@ -94,6 +97,7 @@ export function startServer(env: Env, { listen, logger = consoleLogger }: Server
     jwtSecret: config.jwtSecret,
     jwtExpiresInSeconds: config.jwtExpiresInSeconds,
     logger,
+    ...(config.corsOrigin !== undefined && { corsOrigin: config.corsOrigin }),
   });
   listen(app, config.port);
   return config;

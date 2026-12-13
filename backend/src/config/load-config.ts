@@ -11,6 +11,8 @@ export interface Config {
   databaseUrl: string;
   jwtSecret: string;
   jwtExpiresInSeconds: number;
+  /** The frontend's origin, allowed by CORS. Unset means same-origin only (A#29). */
+  corsOrigin?: string;
 }
 
 export type Env = Record<string, string | undefined>;
@@ -35,9 +37,12 @@ export function loadConfig(env: Env): Config {
   const databaseUrl = readDatabaseUrl(valueOf(env, 'DATABASE_URL'));
   const jwtSecret = readJwtSecret(valueOf(env, 'JWT_SECRET'));
   const jwtExpiresInSeconds = readJwtExpiresIn(valueOf(env, 'JWT_EXPIRES_IN'));
+  const corsOrigin = readCorsOrigin(valueOf(env, 'CORS_ORIGIN'));
 
-  if (!port.ok || !databaseUrl.ok || !jwtSecret.ok || !jwtExpiresInSeconds.ok) {
-    const problems = [port, databaseUrl, jwtSecret, jwtExpiresInSeconds].flatMap((s) => (s.ok ? [] : [s.problem]));
+  if (!port.ok || !databaseUrl.ok || !jwtSecret.ok || !jwtExpiresInSeconds.ok || !corsOrigin.ok) {
+    const problems = [port, databaseUrl, jwtSecret, jwtExpiresInSeconds, corsOrigin].flatMap((s) =>
+      s.ok ? [] : [s.problem],
+    );
     throw new ConfigError(problems);
   }
 
@@ -46,7 +51,20 @@ export function loadConfig(env: Env): Config {
     databaseUrl: databaseUrl.value,
     jwtSecret: jwtSecret.value,
     jwtExpiresInSeconds: jwtExpiresInSeconds.value,
+    ...(corsOrigin.value !== undefined && { corsOrigin: corsOrigin.value }),
   };
+}
+
+/** A bare origin such as https://app.example.com: no path, no trailing slash, no wildcard. */
+function readCorsOrigin(value: string | undefined): Setting<string | undefined> {
+  if (value === undefined) return { ok: true, value: undefined };
+  if (!/^https?:\/\/[^/\s*]+$/.test(value)) {
+    return {
+      ok: false,
+      problem: `CORS_ORIGIN must be a bare origin like https://app.example.com (no path or trailing slash); got "${value}".`,
+    };
+  }
+  return { ok: true, value };
 }
 
 export function readDatabaseUrl(value: string | undefined): Setting<string> {
