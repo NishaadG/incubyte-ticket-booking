@@ -6,5 +6,7 @@ import type { BookingController } from './booking-controller.js';
 export function createBookingRouter(controller: BookingController, { requireLogin }: AuthGuards): Router {
   const router = Router();
   router.post('/events/:id/book', requireLogin, controller.book);
+  router.get('/bookings/me', requireLogin, controller.mine);
+  router.post('/bookings/:id/cancel', requireLogin, controller.cancel);
   return router;
 }

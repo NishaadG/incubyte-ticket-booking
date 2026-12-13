@@ -1,5 +1,6 @@
 import type { Request, RequestHandler, Response } from 'express';
 import { currentUser } from '../auth/auth-guards.js';
+import { addSeatsSchema } from '../bookings/booking-schemas.js';
 import { ForbiddenError } from '../domain/errors.js';
 import { parseRequest } from '../http/validation.js';
 import {
@@ -45,6 +46,12 @@ export class EventController {
     const { id } = parseRequest(eventIdSchema, req.params);
     const patch = parseUpdateEvent(req.body);
     res.json(await this.events.update(id, patch));
+  };
+
+  addSeats: RequestHandler = async (req, res) => {
+    const { id } = parseRequest(eventIdSchema, req.params);
+    const { seats } = parseRequest(addSeatsSchema, req.body);
+    res.json(await this.events.addSeats(id, seats));
   };
 
   delete: RequestHandler = async (req, res) => {

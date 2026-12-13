@@ -12,6 +12,7 @@ export function createEventRouter(controller: EventController, { requireLogin, r
   router.get('/:id', controller.get);
   router.post('/', requireAdmin, controller.create);
   router.put('/:id', requireAdmin, controller.update);
+  router.post('/:id/add-seats', requireAdmin, controller.addSeats);
   router.delete('/:id', requireAdmin, controller.delete);
 
   return router;
