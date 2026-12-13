@@ -87,7 +87,7 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 
 **CI**
 - [x] S1-12 CI runs on every push. It runs the typecheck, all tests and coverage (`text`, `html`, `json-summary`, v8 provider; A#22), and fails if any step fails.
-- [ ] S1-13 `GET /api/health` needs no login and returns 200 `{ "status": "ok" }` when the API and the database answer, or 503 problem+json `SERVICE_UNAVAILABLE` when the database doesn't, logging the real error (A#37).
+- [x] S1-13 `GET /api/health` needs no login and returns 200 `{ "status": "ok" }` when the API and the database answer, or 503 problem+json `SERVICE_UNAVAILABLE` when the database doesn't, logging the real error (A#37).
 
 **Tests:** unit tests for `loadConfig(env)`, written as a plain function (S1-01 to S1-04). An API test for each of S1-07 to S1-11; for S1-10 and S1-11, the logger is a fake that the test can inspect.
 **Out of scope:** the database, migrations, auth, any domain endpoint, coverage thresholds (A#36).
