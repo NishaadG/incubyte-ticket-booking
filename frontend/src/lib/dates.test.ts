@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dateRangeToQuery, formatEventDate, toIsoWithOffset } from './dates';
+import { dateRangeToQuery, formatEventDate, fromDateTimeInput, toDateTimeInput, toIsoWithOffset } from './dates';
 
 /** Node reads TZ on each date operation, so changing it switches the "browser's" time zone. */
 const inTimeZone = (tz: string) => {
@@ -51,6 +51,15 @@ describe('toIsoWithOffset', () => {
     inTimeZone('Asia/Kolkata');
 
     expect(toIsoWithOffset(new Date('2027-03-01T14:00:00Z'))).toBe('2027-03-01T19:30:00.000+05:30');
+  });
+});
+
+describe('datetime-local conversion (admin form)', () => {
+  it('round-trips an event start through the input in the browser zone', () => {
+    inTimeZone('Asia/Kolkata');
+
+    expect(toDateTimeInput('2027-01-15T14:00:00.000Z')).toBe('2027-01-15T19:30');
+    expect(fromDateTimeInput('2027-01-15T19:30')).toBe('2027-01-15T19:30:00.000+05:30');
   });
 });
 

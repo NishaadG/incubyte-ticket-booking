@@ -34,6 +34,16 @@ export function dateRangeToQuery({ from, to }: { from?: string; to?: string }): 
   };
 }
 
+/** A timestamp as a `datetime-local` input value ("2027-01-15T19:30"), in the browser's zone. */
+export function toDateTimeInput(iso: string): string {
+  return toIsoWithOffset(new Date(iso)).slice(0, 16);
+}
+
+/** A `datetime-local` input value back to a timestamp with the browser's offset (A#8). */
+export function fromDateTimeInput(value: string): string {
+  return toIsoWithOffset(new Date(value));
+}
+
 const eventDateFormat = () =>
   new Intl.DateTimeFormat('en-IN', {
     weekday: 'short',

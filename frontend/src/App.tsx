@@ -1,8 +1,8 @@
-/** Placeholder until the routes are built in Slice 6. */
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { routes } from './routes';
+
+const router = createBrowserRouter(routes);
+
 export default function App() {
-  return (
-    <main className="mx-auto max-w-6xl p-6">
-      <h1 className="text-2xl font-semibold">Event Tickets</h1>
-    </main>
-  );
+  return <RouterProvider router={router} />;
 }

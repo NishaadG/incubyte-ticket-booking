@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -49,7 +49,9 @@ describe('app routing and session (S6-01, S6-05, S6-06a)', () => {
     expect(await screen.findByText(/waking the server up/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^log in$/i })).toBeDisabled();
 
-    expect(await screen.findByRole('button', { name: /^log in$/i }, { timeout: 2000 })).toBeEnabled();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^log in$/i })).toBeEnabled();
+    });
     expect(screen.queryByText(/waking the server up/i)).not.toBeInTheDocument();
   });
 });
