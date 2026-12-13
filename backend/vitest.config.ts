@@ -6,9 +6,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      // main.ts is a one-line entry point that only calls startServer(process.env);
-      // startServer itself is covered.
-      exclude: ['src/main.ts'],
+      // Thin command-line entry points that only pass process.env to tested functions.
+      exclude: ['src/main.ts', 'src/db/migrate-cli.ts'],
       reporter: ['text', 'html', 'json-summary'],
     },
     projects: [
@@ -22,6 +21,8 @@ export default defineConfig({
         test: {
           name: 'api',
           include: ['test/api/**/*.test.ts'],
+          // Wipes the test database and applies the real migrations once, before any API test file.
+          globalSetup: ['test/support/api-global-setup.ts'],
           // API test files share one test database and empty its tables before each
           // test, so files must not run in parallel (ASSUMPTIONS #22).
           fileParallelism: false,

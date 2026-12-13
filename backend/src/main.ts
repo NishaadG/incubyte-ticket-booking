@@ -1,4 +1,4 @@
-﻿import { ConfigError } from './config/load-config.js';
+import { ConfigError } from './config/load-config.js';
 import { startServer } from './server.js';
 
 // Entry point. All logic lives in startServer, which is tested; this file only connects it

@@ -20,7 +20,7 @@ Event Ticket Booking System, the Incubyte TDD kata. **`docs/ASSUMPTIONS.md` is w
 - `test/unit/`: no database, using in-memory fakes. These run in parallel.
 - `test/api/`: Supertest, against real PostgreSQL once it's wired up. **These run one file at a time.**
 - Run all tests from `backend/` with `npm test`, or add `--project unit` or `--project api` for one kind. `npm run test:coverage` gives coverage, and `npm run typecheck` checks types.
-- PostgreSQL for development and tests: `docker compose up -d` from the repo root.
+- PostgreSQL for development and tests: `docker compose up -d` from the repo root. It listens on host port **55432**, not 5432. `npm run migrate` applies migrations.
 
 ## Workflow
 - **Strictly test-first.** Each red, green and refactor step is its own commit. Commit a failing test before the code that makes it pass.
