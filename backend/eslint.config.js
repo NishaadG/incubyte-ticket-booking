@@ -22,10 +22,14 @@ export default tseslint.config(
   {
     // Test idioms that these rules misread: Vitest's asymmetric matchers (expect.any, objectContaining)
     // are typed `any`, `expect(spy.method)` passes a method by reference, and test routes are
-    // deliberately async without awaiting to check rejected-promise handling.
+    // deliberately async without awaiting to check rejected-promise handling. Supertest types
+    // response bodies as `any`, which the no-unsafe-* rules would flag on every assertion.
     files: ['test/**/*.ts'],
     rules: {
       '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
       '@typescript-eslint/unbound-method': 'off',
       '@typescript-eslint/require-await': 'off',
     },

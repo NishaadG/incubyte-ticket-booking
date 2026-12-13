@@ -1,5 +1,6 @@
 import { STATUS_CODES } from 'node:http';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
+import { DomainError, type DomainErrorKind } from '../../domain/errors.js';
 import type { Logger } from '../../logging/logger.js';
 import { AppError } from './app-error.js';
 import { PROBLEM_CONTENT_TYPE, type ProblemDetails } from './problem.js';
@@ -34,9 +35,27 @@ export function createErrorHandler(logger: Logger): ErrorRequestHandler {
   };
 }
 
-/** Maps errors raised by Express's JSON body parser to the agreed problems; others aren't expected errors. */
+/** HTTP status for each kind of business-rule error (ASSUMPTIONS #19, #28). */
+const STATUS_BY_KIND: Record<DomainErrorKind, number> = {
+  validation: 400,
+  unauthenticated: 401,
+  forbidden: 403,
+  'not-found': 404,
+  conflict: 409,
+};
+
+/** Maps domain errors and errors raised by Express's JSON body parser to problems; others aren't expected errors. */
 function toAppError(error: unknown): AppError | undefined {
   if (error instanceof AppError) return error;
+  if (error instanceof DomainError) {
+    return new AppError({
+      status: STATUS_BY_KIND[error.kind],
+      code: error.code,
+      title: error.title,
+      ...(error.detail !== undefined && { detail: error.detail }),
+      ...(error.errors !== undefined && { errors: error.errors }),
+    });
+  }
 
   switch (bodyParserErrorType(error)) {
     case 'entity.parse.failed':
