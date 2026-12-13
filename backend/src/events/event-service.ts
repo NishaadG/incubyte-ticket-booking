@@ -22,6 +22,14 @@ const inThePast = () =>
     errors: [{ field: 'startsAt', message: 'Must be in the future.' }],
   });
 
+const alreadyStarted = () =>
+  new ConflictError({
+    code: 'EVENT_STARTED',
+    title: 'Event has already started',
+    detail: "An event that has started can't have its start time changed.",
+    errors: [{ field: 'startsAt', message: "Can't be changed once the event has started." }],
+  });
+
 const codeTaken = (code: string | undefined) =>
   new ConflictError({
     code: 'EVENT_CODE_TAKEN',
@@ -46,9 +54,14 @@ export class EventService {
     const current = await this.events.findActive(id);
     if (!current) throw notFound();
 
-    // Resending the current start time isn't a move, so a started event can still be edited (#31).
-    const movesStart = patch.startsAt !== undefined && patch.startsAt.getTime() !== current.startsAt.getTime();
-    if (movesStart && patch.startsAt !== undefined && patch.startsAt <= this.now()) throw inThePast();
+    // Resending the current start time isn't a change, so a started event can still be edited (#31).
+    const newStart = patch.startsAt;
+    if (newStart !== undefined && newStart.getTime() !== current.startsAt.getTime()) {
+      const now = this.now();
+      // Moving a started event at all could reopen booking on an event that already began (#31).
+      if (current.startsAt <= now) throw alreadyStarted();
+      if (newStart <= now) throw inThePast();
+    }
 
     const updated = await this.withCodeCheck(patch.code, () => this.events.update(id, patch));
     if (!updated) throw notFound();
