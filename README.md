@@ -208,4 +208,4 @@ I reviewed what it produced and pushed back where it was wrong or incomplete:
 
 I deployed it myself on Render and Neon and fixed the URLs and CORS when the site couldn't reach the API.
 
-AI made writing code cheap, so the real work was deciding what to build, questioning the spec, and reviewing what came back. The full, unedited chat history is in prompts/.
+AI made writing code cheap, so the real work was deciding what to build, questioning the spec, and reviewing what came back. The transcripts in prompts/ are exactly as Claude Code saved them. The only change is that my email address and local file paths are replaced with [REDACTED], as the brief allows.
