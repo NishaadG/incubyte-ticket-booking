@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { ConflictError, UnauthenticatedError } from '../domain/errors.js';
 import type { PasswordHasher } from './password-hasher.js';
 import type { TokenService } from './token-service.js';
@@ -22,13 +23,6 @@ export interface AuthResult {
 /** The authenticated caller, as the rest of the app sees them. The role is always fresh from the database. */
 export type CurrentUser = PublicUser;
 
-/**
- * Compared against when the email is unknown, so a login for an unknown email does the same
- * work as a wrong password and response timing doesn't reveal which emails are registered.
- */
-const NO_SUCH_USER_HASH =
-  '$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHRzb21lc2FsdA$q3eDwCZKm2qHoQjVyT1yAvh2nZ9WhCzAmVfcQ0eOhVw';
-
 const invalidCredentials = () =>
   new UnauthenticatedError({
     code: 'INVALID_CREDENTIALS',
@@ -45,6 +39,13 @@ const unauthenticated = () =>
 
 /** Registration, login and token checks (ASSUMPTIONS #1, #2, #13, #21, #26). */
 export class AuthService {
+  /**
+   * Compared against when the email is unknown, so that login does the same work as a wrong
+   * password and response timing doesn't reveal which emails are registered. Made by the same
+   * hasher on first use, so it always has the same cost as real hashes.
+   */
+  private noSuchUserHash: Promise<string> | undefined;
+
   constructor(
     private readonly users: UserRepository,
     private readonly hasher: PasswordHasher,
@@ -71,7 +72,7 @@ export class AuthService {
 
   async login({ email, password }: LoginInput): Promise<AuthResult> {
     const user = await this.users.findByEmail(normaliseEmail(email));
-    const passwordMatches = await this.hasher.verify(user?.passwordHash ?? NO_SUCH_USER_HASH, password);
+    const passwordMatches = await this.hasher.verify(user?.passwordHash ?? (await this.dummyHash()), password);
     if (!user || !passwordMatches) throw invalidCredentials();
     return this.loggedIn(user);
   }
@@ -82,6 +83,11 @@ export class AuthService {
     const user = userId === undefined ? undefined : await this.users.findById(userId);
     if (!user) throw unauthenticated();
     return toPublicUser(user);
+  }
+
+  private dummyHash(): Promise<string> {
+    this.noSuchUserHash ??= this.hasher.hash(randomUUID());
+    return this.noSuchUserHash;
   }
 
   private async loggedIn(user: User): Promise<AuthResult> {

@@ -1,6 +1,6 @@
 import { Router, type Express } from 'express';
 import { sql, type Kysely } from 'kysely';
-import { Argon2PasswordHasher } from './auth/argon2-password-hasher.js';
+import { Argon2PasswordHasher, PRODUCTION_HASHING, type HashingCost } from './auth/argon2-password-hasher.js';
 import { AuthController } from './auth/auth-controller.js';
 import { createAuthGuards, type AuthGuards } from './auth/auth-guards.js';
 import { createAuthRouter } from './auth/auth-routes.js';
@@ -29,6 +29,8 @@ export interface AppWiring {
   additionalRoutes?: AdditionalRoutes;
   /** The server clock (A#15). Defaults to the real time. */
   now?: Clock;
+  /** Only tests pass this, to hash faster. Defaults to PRODUCTION_HASHING. */
+  passwordHashing?: HashingCost;
 }
 
 /**
@@ -43,10 +45,11 @@ export function buildApp({
   logger,
   additionalRoutes,
   now = () => new Date(),
+  passwordHashing = PRODUCTION_HASHING,
 }: AppWiring): Express {
   const auth = new AuthService(
     new KyselyUserRepository(db),
-    new Argon2PasswordHasher(),
+    new Argon2PasswordHasher(passwordHashing),
     new JwtTokenService({ secret: jwtSecret, expiresInSeconds: jwtExpiresInSeconds }),
   );
   const guards = createAuthGuards(auth);

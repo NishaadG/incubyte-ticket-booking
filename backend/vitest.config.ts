@@ -15,6 +15,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['test/unit/**/*.test.ts'],
+          sequence: { groupOrder: 0 },
         },
       },
       {
@@ -26,6 +27,12 @@ export default defineConfig({
           // API test files share one test database and empty its tables before each
           // test, so files must not run in parallel (ASSUMPTIONS #22).
           fileParallelism: false,
+          // Files already run one after another, so they can share loaded modules instead of
+          // each re-importing Express, Kysely, pg, argon2 and zod (~5 s per file). No API
+          // test mocks modules, and each file opens and closes its own database pool.
+          isolate: false,
+          // Needed once this project runs in a single shared worker: unit tests run first, then these.
+          sequence: { groupOrder: 1 },
         },
       },
     ],
