@@ -182,15 +182,15 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 **Goal:** booking, cancelling and adding seats never oversell or lose seats under simultaneous requests, and users see their full booking history.
 
 **4a. Book (A#3, A#12, A#18)**
-- [ ] S4-01 A valid `tickets` value creates a `confirmed` booking with the tickets, `totalPricePaise` (the price at booking time × tickets) and `bookedAt`.
-- [ ] S4-02 Seats available drop by exactly the number of tickets. Booking all the remaining seats leaves 0.
-- [ ] S4-03 A `tickets` value that is 0, negative, fractional or missing returns 400. Seats available don't change.
-- [ ] S4-04 More tickets than seats available returns 409 `INSUFFICIENT_SEATS`. Seats available don't change.
-- [ ] S4-05 Booking an event that has started returns 409 `EVENT_STARTED`. Seats available don't change.
-- [ ] S4-06 Booking an unknown or deleted event returns 404.
-- [ ] S4-07 Admins can book. One user booking the same event twice gets two separate records.
-- [ ] S4-08 Changing an event's price later doesn't change `totalPricePaise` on existing bookings.
-- [ ] S4-09 The database rejects any write that would make `seats_available` negative (check constraint, tested by a direct write).
+- [x] S4-01 A valid `tickets` value creates a `confirmed` booking with the tickets, `totalPricePaise` (the price at booking time × tickets) and `bookedAt`.
+- [x] S4-02 Seats available drop by exactly the number of tickets. Booking all the remaining seats leaves 0.
+- [x] S4-03 A `tickets` value that is 0, negative, fractional or missing returns 400. Seats available don't change.
+- [x] S4-04 More tickets than seats available returns 409 `INSUFFICIENT_SEATS`. Seats available don't change.
+- [x] S4-05 Booking an event that has started returns 409 `EVENT_STARTED`. Seats available don't change.
+- [x] S4-06 Booking an unknown or deleted event returns 404.
+- [x] S4-07 Admins can book. One user booking the same event twice gets two separate records.
+- [x] S4-08 Changing an event's price later doesn't change `totalPricePaise` on existing bookings.
+- [x] S4-09 The database rejects any write that would make `seats_available` negative (check constraint, tested by a direct write).
 
 **4b. Add seats (A#7)**
 - [ ] S4-10 An admin adding 1 to 10,000 seats raises seats available by exactly that amount.
