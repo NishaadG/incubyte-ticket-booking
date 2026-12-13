@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ConfigError, loadConfig } from '../../../src/config/load-config.js';
 
 const VALID_SECRET = 'a'.repeat(32);
+const VALID_DATABASE_URL = 'postgres://app:pw@localhost:5432/ticket_booking';
 
 function envWith(overrides: Record<string, string | undefined> = {}) {
-  return { JWT_SECRET: VALID_SECRET, ...overrides };
+  return { JWT_SECRET: VALID_SECRET, DATABASE_URL: VALID_DATABASE_URL, ...overrides };
 }
 
 describe('loadConfig', () => {
@@ -62,6 +63,26 @@ describe('loadConfig', () => {
     it.each(['abc', '0', '65536', '80.5'])('rejects the invalid port %j', (value) => {
       expect(() => loadConfig(envWith({ PORT: value }))).toThrow(/PORT/);
     });
+  });
+
+  describe('DATABASE_URL', () => {
+    it('rejects a missing database URL with an error that names DATABASE_URL', () => {
+      expect(() => loadConfig(envWith({ DATABASE_URL: undefined }))).toThrow(/DATABASE_URL/);
+    });
+
+    it.each(['postgres://app:pw@localhost:5432/db', 'postgresql://app:pw@db.example.com/db?sslmode=require'])(
+      'accepts the PostgreSQL URL %s',
+      (value) => {
+        expect(loadConfig(envWith({ DATABASE_URL: value })).databaseUrl).toBe(value);
+      },
+    );
+
+    it.each(['localhost:5432/db', 'mysql://app:pw@localhost/db', 'not a url'])(
+      'rejects %j, which is not a PostgreSQL URL',
+      (value) => {
+        expect(() => loadConfig(envWith({ DATABASE_URL: value }))).toThrow(/DATABASE_URL/);
+      },
+    );
   });
 
   it('reports every invalid setting at once, not just the first', () => {
