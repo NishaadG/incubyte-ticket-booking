@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend (typecheck, build, tests with coverage)
+    name: Backend (format, lint, typecheck, build, tests with coverage)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,6 +26,8 @@ jobs:
           cache-dependency-path: backend/package-lock.json
 
       - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
       - run: npm run test:coverage

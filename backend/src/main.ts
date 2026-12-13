@@ -1,4 +1,4 @@
-import { ConfigError } from './config/load-config.js';
+﻿import { ConfigError } from './config/load-config.js';
 import { startServer } from './server.js';
 
 // Entry point. All logic lives in startServer, which is tested; this file only connects it
@@ -6,7 +6,9 @@ import { startServer } from './server.js';
 try {
   startServer(process.env, {
     listen: (app, port) => {
-      app.listen(port, () => console.log(`API listening on port ${port}`));
+      app.listen(port, () => {
+        console.log(`API listening on port ${port}`);
+      });
     },
   });
 } catch (error) {
