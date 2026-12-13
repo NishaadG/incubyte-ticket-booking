@@ -2,7 +2,9 @@
 
 - [ ] Reviewed
 
-**Status:** drafted without an interview, on 2026-12-13, from the kata brief and `docs/ASSUMPTIONS.md` (A#1 to A#24, agreed). It adds no rules of its own. Wherever an AC depends on a decision that isn't recorded yet, it is tagged **(OQ-n)** and shows the recommended answer. The open questions are listed at the end.
+**Status:** drafted without an interview, on 2026-12-13, from the kata brief and `docs/ASSUMPTIONS.md` (A#1 to A#24, agreed). It adds no rules of its own. Points first left open were decided at the morning review and are referenced as A#25–A#36.
+
+**If we fall behind:** the agreed cut list also applies to this spec (Playwright, frontend polish, extra component tests, My Bookings grouping, the admin past-events toggle, in that order). The slice order stays the same.
 
 ## Overview
 
@@ -19,7 +21,7 @@ This is a REST API (Express, TypeScript, PostgreSQL) and a React SPA. Logged-in 
 | Errors | Every error is `application/problem+json` in the RFC 9457 shape, with `code` and, for validation errors, `errors[]` (A#19). Tests check `status` and `code`, never the wording. |
 | 400 vs 409 | 400 when the request is wrong on its own. 409 when the request is valid but clashes with the current data (A#19). |
 | Seat changes | Seats only ever change by a fixed amount (+n or -n), under the event-row lock. The event row is always locked before any booking row (A#17, A#18). |
-| Check order | 401, then 403, then 400 (bad id or body), then 404, then 409 (OQ-8). |
+| Check order | 401, then 403, then 400 (bad id or body), then 404, then 409 (A#28). |
 
 ### API surface
 
@@ -29,7 +31,7 @@ This is a REST API (Express, TypeScript, PostgreSQL) and a React SPA. Logged-in 
 | `POST /api/auth/login` | public | none | 2 |
 | `GET /api/events` (`?includePast=true`) | yes | any (`includePast` is admin only) | 3 |
 | `GET /api/events/search` | yes | any (`includePast` is admin only) | 3 |
-| `GET /api/events/:id` (named in A#16) | yes | any (OQ-7) | 3 |
+| `GET /api/events/:id` (named in A#16) | yes | any (A#32) | 3 |
 | `POST /api/events` | yes | admin | 3 |
 | `PUT /api/events/:id` | yes | admin | 3 |
 | `DELETE /api/events/:id` (soft delete) | yes | admin | 3, cascade in 4 |
@@ -38,19 +40,19 @@ This is a REST API (Express, TypeScript, PostgreSQL) and a React SPA. Logged-in 
 | `GET /api/bookings/me` | yes | any | 4 |
 | `POST /api/bookings/:id/cancel` | yes | owner only (A#20) | 4 |
 
-Indicative shapes (field names and success codes are OQ-15):
+Shapes (field names and success codes per A#33):
 
 ```
 Event:   { id, code, name, venue, category, startsAt, pricePaise, seatsAvailable }
 Booking: { id, status: "confirmed"|"cancelled", tickets, totalPricePaise, bookedAt,
            event: { id, code, name, venue, category, startsAt },
            eventCancelledByOrganiser: boolean }
-Login:   200 { token, user: { id, name, email, role } }          (OQ-1)
+Login:   200 { token, user: { id, name, email, role } }          (A#26)
 ```
 
 ### Error codes
 
-The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE` and `INTERNAL_ERROR` are fixed by A#19. The others are proposed names (OQ-15).
+The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE` and `INTERNAL_ERROR` are fixed by A#19. The others are proposed names (A#33).
 
 | Status | Codes |
 |---|---|
@@ -79,7 +81,7 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 **Central error handler (A#19)**
 - [ ] S1-07 A request body that isn't valid JSON returns 400 problem+json with `MALFORMED_JSON`, not HTML.
 - [ ] S1-08 An unknown route returns 404 problem+json with `ROUTE_NOT_FOUND`, not HTML.
-- [ ] S1-09 A body over the size limit returns 413 problem+json with `PAYLOAD_TOO_LARGE` (the limit is OQ-9).
+- [ ] S1-09 A body over the size limit returns 413 problem+json with `PAYLOAD_TOO_LARGE` (the limit is A#36).
 - [ ] S1-10 An unexpected thrown error returns 500 with only `title: "Internal server error"` and `code: INTERNAL_ERROR`. The response contains nothing from the real error: no message, stack trace or SQL.
 - [ ] S1-11 For that 500, the server logger receives the real error, its stack trace, and the request method and path.
 
@@ -87,7 +89,7 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 - [ ] S1-12 CI runs on every push. It runs the typecheck, all tests and coverage (`text`, `html`, `json-summary`, v8 provider; A#22), and fails if any step fails.
 
 **Tests:** unit tests for `loadConfig(env)`, written as a plain function (S1-01 to S1-04). An API test for each of S1-07 to S1-11; for S1-10 and S1-11, the logger is a fake that the test can inspect.
-**Out of scope:** the database, migrations, auth, any domain endpoint, coverage thresholds (OQ-12).
+**Out of scope:** the database, migrations, auth, any domain endpoint, coverage thresholds (A#36).
 
 ---
 
@@ -97,13 +99,13 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 
 **2a. Register and log in (A#1, A#2, A#13)**
 - [ ] S2-01 Registering with a valid name, email and password creates a **normal user**.
-- [ ] S2-02 A `role` in the register body never creates an admin (reject or ignore is OQ-6).
+- [ ] S2-02 A `role` in the register body is rejected with 400 `VALIDATION_FAILED`, and never creates an admin (A#27).
 - [ ] S2-03 The name is trimmed. An empty name, or one longer than 100 characters, returns 400 with a `name` field error.
 - [ ] S2-04 An invalid email returns 400 with an `email` field error.
 - [ ] S2-05 A password of 7 or 129 characters returns 400 with a `password` field error. Passwords of 8 and 128 characters are accepted.
 - [ ] S2-06 The email is stored trimmed and in lowercase. Registering `Foo@x.com` when `foo@x.com` exists returns 409 `EMAIL_TAKEN`.
 - [ ] S2-07 Passwords are stored only as a salted hash: two users with the same password have different stored hashes, and no response ever contains a password or hash.
-- [ ] S2-08 Logging in with the correct email (letter case ignored) and password returns a token (the response shape is OQ-1).
+- [ ] S2-08 Logging in with the correct email (letter case ignored) and password returns a token (the response shape is A#26).
 - [ ] S2-09 A wrong password and an unknown email return identical 401 `INVALID_CREDENTIALS` bodies.
 - [ ] S2-10 A login request with a missing email or password returns 400.
 
@@ -138,13 +140,13 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 - [ ] S3-03 A code that clashes with an existing one, letter case ignored, returns 409 `EVENT_CODE_TAKEN` with a `code` field error.
 - [ ] S3-04 A category other than `concert`, `conference`, `sports` or `theatre` returns 400.
 - [ ] S3-05 A start time at or before server time now returns 400 `EVENT_IN_PAST`. A start time without an offset returns 400.
-- [ ] S3-06 `pricePaise` must be a whole number of 0 or more. 0 is accepted. A negative or fractional value returns 400 (the upper bound is OQ-4).
+- [ ] S3-06 `pricePaise` must be a whole number of 0 or more. 0 is accepted. A negative or fractional value returns 400 (the upper bound is A#30).
 - [ ] S3-07 Starting seats must be a whole number from 1 to 150,000. 0, 150,001 and 2.5 return 400. 150,000 is accepted.
-- [ ] S3-08 A missing or blank name or venue returns 400 (length limits are OQ-4).
+- [ ] S3-08 A missing or blank name or venue returns 400 (length limits are A#30).
 - [ ] S3-09 A non-admin creating an event gets 403.
 
 **3b. Update (A#4, A#6, A#17)**
-- [ ] S3-10 An admin can change the code, name, venue, category, start time and price (partial vs full replacement is OQ-5).
+- [ ] S3-10 An admin can change the code, name, venue, category, start time and price (partial vs full replacement is A#31).
 - [ ] S3-11 A body containing a seat field returns 400 `SEATS_NOT_EDITABLE`, which names the field and points to `add-seats`. Nothing changes.
 - [ ] S3-12 Changing the code to one used by another event, including a deleted one, returns 409. Keeping the event's own code is not a clash.
 - [ ] S3-13 Moving the start time into the past returns 400. Nothing changes.
@@ -166,7 +168,7 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 - [ ] S3-25 `from` and `to` include both ends (`from` ≤ start ≤ `to`), compared as UTC moments. So do `minPrice` and `maxPrice`, given in paise.
 - [ ] S3-26 When several filters are given, an event must match all of them. With no filters, search returns exactly what the list returns.
 - [ ] S3-27 Each of these returns 400: `from` later than `to`, `minPrice` higher than `maxPrice`, a negative price, a timestamp that can't be read or has no offset, and an unknown category.
-- [ ] S3-28 `GET /api/events/:id` returns a non-deleted event. A deleted or unknown event returns 404 (visibility of started events is OQ-7).
+- [ ] S3-28 `GET /api/events/:id` returns a non-deleted event. A deleted or unknown event returns 404 (visibility of started events is A#32).
 
 **Tests:** unit tests for the event service (code normalisation, the past-date rule, the seat range, the PUT seat rejection) with a fake repository and an injected clock. API tests for every AC. A test that writes to the database directly shows the unique code index. Each time-based rule has its own API test (A#15).
 **Out of scope:** pagination (A#10), changing seats through PUT or lowering capacity (A#17), cancelling bookings when an event is deleted (Slice 4), adding categories.
@@ -239,7 +241,7 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 - [ ] S5-04 The sample events cover all four categories. Their dates are relative to when the seed runs (for example 7, 14 and 30 days later), so they are always upcoming.
 - [ ] S5-05 One sample event is sold out: it is created with a few seats, which are then all booked as the demo user. It shows 0 seats, and the demo user has a confirmed booking for it.
 - [ ] S5-06 Running the seed again duplicates nothing. Sample events whose codes already exist are skipped, and existing events are not changed.
-- [ ] S5-07 Running the seed again after a sample event was deleted: see OQ-10 (A#13 says it is added back, but A#16 keeps the code taken).
+- [ ] S5-07 Running the seed again after a sample event was deleted restores it (clears `deleted_at`, same code). Bookings the deletion cancelled stay cancelled. The sold-out sample is sold out again afterwards (A#34).
 
 **Tests:** API-project tests run the seed twice against the test database and check the counts and the effect of S5-01 to S5-06.
 **Out of scope:** an endpoint for promoting users, undoing admin edits to sample events.
@@ -248,13 +250,13 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 
 ## Slice 6: Frontend
 
-**Goal:** a responsive React and Tailwind SPA that covers every flow in the brief. It mirrors the server's rules only for display, and the server still decides (A#15). The visual direction is OQ-13.
+**Goal:** a responsive React and Tailwind SPA that covers every flow in the brief. It mirrors the server's rules only for display, and the server still decides (A#15). The visual direction is A#35.
 
 **6a. Auth (A#14, A#21)**
 - [ ] S6-01 A visitor who isn't logged in sees the login page, with a one-line description of the app, the login form and a link to register.
 - [ ] S6-02 The "Log in as demo user" button appears only when the frontend build has the demo credentials set. It logs in through `POST /api/auth/login`.
 - [ ] S6-03 A successful login stores the token and goes to the upcoming events page. Wrong credentials show an error message.
-- [ ] S6-04 The registration form shows the server's field errors next to the matching fields (what happens after registering is OQ-2).
+- [ ] S6-04 The registration form shows the server's field errors next to the matching fields. A successful registration logs the user in and goes to the events page (A#26).
 - [ ] S6-05 Any 401 response clears the token and sends the user to the login page.
 - [ ] S6-06 Logging out clears the token and shows the login page.
 
@@ -273,10 +275,10 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 - [ ] S6-16 Bookings for an event deleted before it started show "This event was cancelled by the organiser."
 
 **6d. Admin (A#7, A#15, A#17)**
-- [ ] S6-17 Admin screens and links appear only for admins (the role comes from OQ-1).
+- [ ] S6-17 Admin screens and links appear only for admins (the role comes from A#26).
 - [ ] S6-18 Admins can create events. The price is typed in ₹ (up to 2 decimals), and invalid amounts are rejected before sending.
 - [ ] S6-19 The edit form has no seats field. Server errors, such as a code clash, are shown on the matching field.
-- [ ] S6-20 Admins can delete events (whether to ask for confirmation first is OQ-14) and add seats, with server errors shown.
+- [ ] S6-20 Admins can delete events, after confirming a warning that confirmed bookings will be cancelled (A#35), and add seats, with server errors shown.
 - [ ] S6-21 A "show past events" toggle reveals started events, marked "Started" with Book disabled, and they can still be edited or deleted.
 
 **6e. Cross-cutting**
@@ -291,7 +293,7 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 
 **Goal:** a live, documented, reviewable submission.
 
-- [ ] S7-01 The frontend, API and PostgreSQL are deployed. The migrations are applied, and the seed has been run with credentials kept in the platform's environment settings (the platform is OQ-11).
+- [ ] S7-01 The frontend, API and PostgreSQL are deployed. The migrations are applied, and the seed has been run with credentials kept in the platform's environment settings (the platform is A#29).
 - [ ] S7-02 The live login page shows the demo button, and both the admin and demo logins work.
 - [ ] S7-03 The README explains the project and covers local setup for the backend and frontend: Docker Compose, the env file, migrations, the seed, running the app and running the tests.
 - [ ] S7-04 The README includes screenshots of the main screens.
@@ -307,6 +309,6 @@ Unit tests for the booking service cover the ticket-count rule and the cancel ch
 
 ---
 
-## Open questions (pending review)
+## Open questions
 
-These are tracked in **`docs/OPEN-QUESTIONS.md`**, grouped by the slice each one blocks. The OQ-n tags above refer to that file.
+None. All were decided at the morning review and folded into `docs/ASSUMPTIONS.md` (#25–#36).

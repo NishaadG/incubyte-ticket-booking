@@ -156,7 +156,7 @@ The second event falls on the 20th in UTC but on the 21st in IST, where the user
 
 **Why:** a role chosen at registration lets anyone make themselves an admin, and an email allowlist gives admin to whoever registers a listed email first. A seed command is secure from the start, needs no endpoints beyond the brief's, and makes both roles testable on day one.
 
-**Known tradeoff:** the live site's admin credentials are public in the README, so any visitor can edit or delete the sample events. Running the seed again adds back any deleted sample events, but it doesn't undo edits.
+**Known tradeoff:** the live site's admin credentials are public in the README, so any visitor can edit or delete the sample events. Running the seed again restores deleted sample events and makes the sold-out sample sold out again (#34), but it doesn't undo other edits.
 
 ## 14. Logging in to browse events
 
@@ -441,3 +441,92 @@ The brief's "in-memory database is not sufficient" applies to the running app. T
 - **Frontend:** **React** with **Tailwind CSS**, as the brief requires.
 
 **Why Express rather than NestJS:** NestJS's decorators and built-in dependency injection handle the wiring between layers behind the scenes. With Express, the layers (routes → controllers → services → repositories) and the dependency injection are written by hand, usually wired together in one place where the app starts. That makes the SOLID structure visible in the code and easy to explain: each class's dependencies come in through its constructor, so tests can swap them out. The cost is a little more setup code that NestJS would have generated.
+
+---
+
+Sections 25–36 were decided at the morning review of `docs/OPEN-QUESTIONS.md` (the old OQ number is shown in brackets).
+
+## 25. Database library and migrations [OQ-16]
+
+- **Kysely** for queries, with the **`pg`** driver, and **Kysely's built-in migrator** for migrations.
+- Migrations are hand-written TypeScript files, each with `up` and `down`, run by `npm run migrate`. The schema is never created or changed any other way (#22).
+- Row locks use Kysely's `.forUpdate()` inside a transaction (#18).
+
+**Why:** Kysely stays close to SQL, so repositories read clearly, and it supports the locks directly. Prisma would need raw SQL for the locks and tempts a schema push.
+
+## 26. Register and login responses [OQ-1, OQ-2]
+
+- **`POST /api/auth/login`** → `200 { token, user: { id, name, email, role } }`.
+- **`POST /api/auth/register`** → `201 { token, user: { id, name, email, role } }`. The user is logged in straight away and goes to the events page.
+- The frontend reads the role from `user.role` **only to decide what to show**. The server still looks the role up on every request (#21).
+
+## 27. Unknown fields and query values [OQ-6]
+
+- **A body or query field the endpoint doesn't define is rejected** with 400 `VALIDATION_FAILED`, naming the field. For example, `role` on register is rejected, not ignored.
+- `includePast` accepts only `true` or `false`. Any other value gets 400 (from admins; non-admins get 403 first, see #28).
+
+**Why:** the same principle as #17: nothing is silently ignored, so a client never thinks something worked when it didn't.
+
+## 28. Order of checks [OQ-8]
+
+Every request is checked in this order, and the first failure decides the response:
+
+1. **401** (not logged in, or the token is invalid)
+2. **403** (not allowed, e.g. a non-admin on an admin endpoint)
+3. **400** (bad body, query or id)
+4. **404** (the event or booking doesn't exist, isn't yours (#20), or is deleted)
+5. **409** (clashes with current state, in #18's order: deleted, then started, then seats)
+
+## 29. Settings beyond #21 [OQ-11, OQ-19, OQ-20, OQ-21]
+
+- **`DATABASE_URL`** is **required** and checked at startup like `JWT_SECRET`.
+- **`CORS_ORIGIN`** (the frontend's address) is added to the startup check when the frontend is wired in.
+- **`PORT`** is optional, defaults to 3000, and must be a whole number from 1 to 65535.
+- **Empty values count as not set**, and **every invalid setting is reported at once**.
+- The hosting platform is chosen at CP3. The seed is run once by hand after the first deploy.
+
+## 30. Event ids and field limits [OQ-3, OQ-4]
+
+- **Event ids are UUIDs**, like booking ids (#20). A malformed id gets 400.
+- **Name and venue** are trimmed and must be 1–200 characters.
+- **Ticket price** is a whole number of paise from 0 to **100,000,000** (₹10 lakh), rejecting absurd values as #7 does for seats.
+
+## 31. How `PUT /api/events/:id` updates [OQ-5]
+
+- **Partial update:** only the fields sent change, and at least one editable field must be sent.
+- **Resending an event's current start time isn't "moving it into the past"**, so it's accepted even after the event has started. Only a *changed* start time must be in the future (#6).
+
+## 32. Opening a single event [OQ-7]
+
+- **`GET /api/events/:id` works for any logged-in user**, including for events that have started. Deleted events still return 404 (#16).
+
+**Why:** a single event holds nothing sensitive. `includePast` (#15) controls lists, not single lookups.
+
+## 33. Success responses, field names and error codes [OQ-15]
+
+- **Success status codes:** 201 for create and book; 200 for reads, `PUT`, cancel and add-seats; 204 for delete.
+- **Field names are camelCase** in the API (e.g. `pricePaise`, `seatsAvailable`, `startsAt`) and snake_case in the database.
+- **Error codes** are those in the error-code table in `docs/SPEC.md`.
+
+## 34. Running the seed again after sample events were deleted [OQ-10]
+
+- **A deleted sample event is restored** by clearing its `deleted_at`. Its code stays the same, which keeps #16's "codes stay taken" rule.
+- Bookings cancelled by the deletion stay `cancelled` (history isn't rewritten).
+- **The seed makes the sold-out sample sold out again**, by booking its remaining seats as the demo user, so the demo always has that case.
+- Other admin edits to sample events aren't undone.
+
+## 35. Frontend design and UX details [OQ-13, OQ-14]
+
+- **A short design session with you before Slice 6** settles the visual direction.
+- **Deleting an event asks for confirmation first**, warning that its confirmed bookings will be cancelled.
+- **The total in ₹ is shown before a booking is confirmed.**
+- **My Bookings groups are ordered by their newest booking.**
+
+## 36. Tooling and smaller details [OQ-9, OQ-12, OQ-17, OQ-18, OQ-22, OQ-23]
+
+- **JSON body limit:** 100 kb.
+- **Coverage:** reported, not enforced. The numbers go in the README; there's no CI threshold, since one tends to reward padding tests rather than meaningful ones.
+- **Problem `type` URIs** are relative (`/problems/...`) until the live domain exists, then become absolute (a one-line change in `problem.ts`).
+- **ESLint and Prettier** check the code, and run in CI.
+- **Other 4xx errors raised by Express keep their own status** (e.g. 415 for an unsupported charset) instead of becoming a 500.
+- **`.env.example` leaves `JWT_SECRET` empty**, with a command for generating one, so no placeholder can ever work as a known secret.
