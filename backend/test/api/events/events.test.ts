@@ -176,6 +176,30 @@ describe('events API (Slice 3)', () => {
       expect(res.body.venue).toBe('Fixed typo');
     });
 
+    it("refuses to change a started event's start time with 409 EVENT_STARTED, changing nothing (S3-14a)", async () => {
+      const startedAt = new Date(Date.now() - DAY);
+      const { id } = await insertDirectly({ startsAt: startedAt });
+
+      const res = await as(admin).put(`/api/events/${id}`, { startsAt: inDays(7).toISOString(), venue: 'Elsewhere' });
+
+      expect(res.status).toBe(409);
+      expect(res.body).toMatchObject({ code: 'EVENT_STARTED' });
+      expect((await as(user).get(`/api/events/${id}`)).body).toMatchObject({
+        startsAt: startedAt.toISOString(),
+        venue: 'Somewhere',
+      });
+    });
+
+    it('still accepts resending a started event its current start time (A#31)', async () => {
+      const startedAt = new Date(Date.now() - DAY);
+      const { id } = await insertDirectly({ startsAt: startedAt });
+
+      const res = await as(admin).put(`/api/events/${id}`, { startsAt: startedAt.toISOString(), name: 'Renamed' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.name).toBe('Renamed');
+    });
+
     it('returns 404 for unknown and deleted events, 400 for a malformed id, 403 to non-admins (S3-15)', async () => {
       const { id } = await create();
       await as(admin).delete(`/api/events/${id}`);

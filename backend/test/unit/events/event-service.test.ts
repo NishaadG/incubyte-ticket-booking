@@ -124,6 +124,20 @@ describe('EventService', () => {
       expect(updated.name).toBe('Typo fixed');
     });
 
+    it.each([
+      ['back into the future, which would reopen booking', 24 * HOUR],
+      ['to another time in the past', -2 * HOUR],
+    ])("refuses to move a started event's start time %s, with 409 EVENT_STARTED (A#31)", async (_label, offset) => {
+      const startedAt = new Date(NOW.getTime() - HOUR);
+      repo.events.push({ id: 'started', deletedAt: null, ...newEvent({ startsAt: startedAt }) });
+
+      const attempt = events.update('started', { startsAt: new Date(NOW.getTime() + offset), name: 'Renamed' });
+
+      await expect(attempt).rejects.toBeInstanceOf(ConflictError);
+      await expect(attempt).rejects.toMatchObject({ code: 'EVENT_STARTED', errors: [{ field: 'startsAt' }] });
+      expect(repo.events[0]).toMatchObject({ startsAt: startedAt, name: 'Coldplay Live' });
+    });
+
     it('lets an event that has started have its other fields edited (A#6)', async () => {
       repo.events.push({ id: 'started', deletedAt: null, ...newEvent({ startsAt: new Date(NOW.getTime() - HOUR) }) });
 
