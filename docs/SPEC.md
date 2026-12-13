@@ -136,40 +136,40 @@ The codes `EVENT_CODE_TAKEN`, `MALFORMED_JSON`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_
 **Goal:** admins create, update and soft-delete events. Logged-in users list upcoming events and search them.
 
 **3a. Create (A#4 to A#6, A#9, A#17)**
-- [ ] S3-01 An admin creating an event with all the fields gets back the created event and its id.
-- [ ] S3-02 The code is stored trimmed and in uppercase. A code outside `A-Z 0-9 -`, or not 3 to 20 characters long, returns 400.
-- [ ] S3-03 A code that clashes with an existing one, letter case ignored, returns 409 `EVENT_CODE_TAKEN` with a `code` field error.
-- [ ] S3-04 A category other than `concert`, `conference`, `sports` or `theatre` returns 400.
-- [ ] S3-05 A start time at or before server time now returns 400 `EVENT_IN_PAST`. A start time without an offset returns 400.
-- [ ] S3-06 `pricePaise` must be a whole number of 0 or more. 0 is accepted. A negative or fractional value returns 400 (the upper bound is A#30).
-- [ ] S3-07 Starting seats must be a whole number from 1 to 150,000. 0, 150,001 and 2.5 return 400. 150,000 is accepted.
-- [ ] S3-08 A missing or blank name or venue returns 400 (length limits are A#30).
-- [ ] S3-09 A non-admin creating an event gets 403.
+- [x] S3-01 An admin creating an event with all the fields gets back the created event and its id.
+- [x] S3-02 The code is stored trimmed and in uppercase. A code outside `A-Z 0-9 -`, or not 3 to 20 characters long, returns 400.
+- [x] S3-03 A code that clashes with an existing one, letter case ignored, returns 409 `EVENT_CODE_TAKEN` with a `code` field error.
+- [x] S3-04 A category other than `concert`, `conference`, `sports` or `theatre` returns 400.
+- [x] S3-05 A start time at or before server time now returns 400 `EVENT_IN_PAST`. A start time without an offset returns 400.
+- [x] S3-06 `pricePaise` must be a whole number of 0 or more. 0 is accepted. A negative or fractional value returns 400 (the upper bound is A#30).
+- [x] S3-07 Starting seats must be a whole number from 1 to 150,000. 0, 150,001 and 2.5 return 400. 150,000 is accepted.
+- [x] S3-08 A missing or blank name or venue returns 400 (length limits are A#30).
+- [x] S3-09 A non-admin creating an event gets 403.
 
 **3b. Update (A#4, A#6, A#17)**
-- [ ] S3-10 An admin can change the code, name, venue, category, start time and price (partial vs full replacement is A#31).
-- [ ] S3-11 A body containing a seat field returns 400 `SEATS_NOT_EDITABLE`, which names the field and points to `add-seats`. Nothing changes.
-- [ ] S3-12 Changing the code to one used by another event, including a deleted one, returns 409. Keeping the event's own code is not a clash.
-- [ ] S3-13 Moving the start time into the past returns 400. Nothing changes.
-- [ ] S3-14 An event that has started can still have its other fields edited.
-- [ ] S3-15 Updating an unknown or deleted event returns 404. A non-admin gets 403.
+- [x] S3-10 An admin can change the code, name, venue, category, start time and price (partial vs full replacement is A#31).
+- [x] S3-11 A body containing a seat field returns 400 `SEATS_NOT_EDITABLE`, which names the field and points to `add-seats`. Nothing changes.
+- [x] S3-12 Changing the code to one used by another event, including a deleted one, returns 409. Keeping the event's own code is not a clash.
+- [x] S3-13 Moving the start time into the past returns 400. Nothing changes.
+- [x] S3-14 An event that has started can still have its other fields edited.
+- [x] S3-15 Updating an unknown or deleted event returns 404. A non-admin gets 403.
 
 **3c. Soft delete (A#16, without the booking parts)**
-- [ ] S3-16 After an admin deletes an event, it is missing from the list, from search, and from `includePast=true`.
-- [ ] S3-17 `GET`, `PUT` and `DELETE` on a deleted event return 404, the same as for an unknown id.
-- [ ] S3-18 A deleted event's code stays taken: creating a new event with it returns 409.
-- [ ] S3-19 A non-admin deleting an event gets 403.
+- [x] S3-16 After an admin deletes an event, it is missing from the list, from search, and from `includePast=true`.
+- [x] S3-17 `GET`, `PUT` and `DELETE` on a deleted event return 404, the same as for an unknown id.
+- [x] S3-18 A deleted event's code stays taken: creating a new event with it returns 409.
+- [x] S3-19 A non-admin deleting an event gets 403.
 
 **3d. List and search (A#10, A#15)**
-- [ ] S3-20 `GET /api/events` returns only upcoming events, earliest first, then by name. An event starting exactly now is excluded.
-- [ ] S3-21 Sold-out upcoming events are still listed.
-- [ ] S3-22 With `includePast=true`, an admin also sees started and past events. Deleted events stay hidden.
-- [ ] S3-23 A non-admin sending `includePast` with any value gets 403 `FORBIDDEN`.
-- [ ] S3-24 `name` and `venue` match part of the text, letter case ignored. `category` must match exactly.
-- [ ] S3-25 `from` and `to` include both ends (`from` ≤ start ≤ `to`), compared as UTC moments. So do `minPrice` and `maxPrice`, given in paise.
-- [ ] S3-26 When several filters are given, an event must match all of them. With no filters, search returns exactly what the list returns.
-- [ ] S3-27 Each of these returns 400: `from` later than `to`, `minPrice` higher than `maxPrice`, a negative price, a timestamp that can't be read or has no offset, and an unknown category.
-- [ ] S3-28 `GET /api/events/:id` returns a non-deleted event. A deleted or unknown event returns 404 (visibility of started events is A#32).
+- [x] S3-20 `GET /api/events` returns only upcoming events, earliest first, then by name. An event starting exactly now is excluded.
+- [x] S3-21 Sold-out upcoming events are still listed.
+- [x] S3-22 With `includePast=true`, an admin also sees started and past events. Deleted events stay hidden.
+- [x] S3-23 A non-admin sending `includePast` with any value gets 403 `FORBIDDEN`.
+- [x] S3-24 `name` and `venue` match part of the text, letter case ignored. `category` must match exactly.
+- [x] S3-25 `from` and `to` include both ends (`from` ≤ start ≤ `to`), compared as UTC moments. So do `minPrice` and `maxPrice`, given in paise.
+- [x] S3-26 When several filters are given, an event must match all of them. With no filters, search returns exactly what the list returns.
+- [x] S3-27 Each of these returns 400: `from` later than `to`, `minPrice` higher than `maxPrice`, a negative price, a timestamp that can't be read or has no offset, and an unknown category.
+- [x] S3-28 `GET /api/events/:id` returns a non-deleted event. A deleted or unknown event returns 404 (visibility of started events is A#32).
 
 **Tests:** unit tests for the event service (code normalisation, the past-date rule, the seat range, the PUT seat rejection) with a fake repository and an injected clock. API tests for every AC. A test that writes to the database directly shows the unique code index. Each time-based rule has its own API test (A#15).
 **Out of scope:** pagination (A#10), changing seats through PUT or lowering capacity (A#17), cancelling bookings when an event is deleted (Slice 4), adding categories.
